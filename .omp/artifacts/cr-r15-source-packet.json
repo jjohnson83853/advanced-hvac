@@ -1,0 +1,57 @@
+{
+ "role": "code-reviewer",
+ "reviewerId": "codereviewer-guard-blueprint-r15",
+ "candidateId": "manual-climate-override-blueprint-r15c",
+ "revision": "r15",
+ "authorIds": [
+  "planner:GuardSpecImpl15"
+ ],
+ "inputs": [
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/manual-climate-override-blueprint-r15-spec-r15.md",
+   "sha256": "a5e02efe2f3bb015c693b7c006e8e67e61c2ffb4a953fb044a5545b2c29c3176"
+  },
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.scratch/manual-climate-override/issues/02-blueprint-implementation.md",
+   "sha256": "1399333fc56e36aab8d51290541ea0260ad9dbef5e11aed1236b1209e72a5956"
+  },
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.omp/plans/manual-climate-override-spec-r1-retained-1ede1240.md",
+   "sha256": "1ede1240505b372dd970cd02d18ac683ff8d85ef0af465d9675c3b8df173afa1"
+  }
+ ],
+ "dispatches": [
+  {
+   "name": "CodeReviewGuardBlueprintR15",
+   "agent": "code-reviewer",
+   "reviewerId": "codereviewer-guard-blueprint-r15",
+   "targetCandidateId": "manual-climate-override-blueprint-r15c",
+   "targetRevision": "r15",
+   "taskSha256": "367f10855a5b0ab765b388ecc66585f53ba45bcb1e065987e78e9d1cae9785c1",
+   "instructionsSha256": "367f10855a5b0ab765b388ecc66585f53ba45bcb1e065987e78e9d1cae9785c1",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-blueprint-r15-spec-r15.md",
+     ".scratch/manual-climate-override/issues/02-blueprint-implementation.md"
+    ]
+   }
+  },
+  {
+   "name": "CriticGuardBlueprintR15",
+   "agent": "critic",
+   "reviewerId": "critic-guard-blueprint-r15",
+   "targetCandidateId": "manual-climate-override-blueprint-r15c",
+   "targetRevision": "r15",
+   "taskSha256": "af8b697e31c38705c55b5055ecc8b1a1b31a94ed640c8dc11eaccf27649d0cfc",
+   "instructionsSha256": "af8b697e31c38705c55b5055ecc8b1a1b31a94ed640c8dc11eaccf27649d0cfc",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-blueprint-r15-spec-r15.md",
+     ".scratch/manual-climate-override/issues/02-blueprint-implementation.md"
+    ]
+   }
+  }
+ ],
+ "invocationId": "96951fe8-417e-4e44-954f-066a0ece3715",
+ "output": "VERDICT: REVISE (specification, initial). Reviewed `.omp/artifacts/manual-climate-override-blueprint-r15-spec-r15.md` (294 lines) + ticket 02; evidence `.omp/plans/execution-state.json`, `review-runs.json`. Limits: digest not recomputed (no shell/hash tool); no local venv; HA key/selector facts from HA docs (web), not repo.\n\n## Code Review Summary\nFiles 2 \u00b7 Issues 11 + 3 LOW \u00b7 CRITICAL 0 \u00b7 HIGH 5 \u00b7 MEDIUM 6\n\n### Issues\n1. [HIGH][contract] spec:113 AD-40 defines `L` twice (attribute-last values vs last-edit epoch) and nests `|` in R/C; golden render and \u2264241 budget unprovable, mis-map corrupts baseline/diff. Fix: distinct keys, subfield delimiter, field/arity table.\n2. [HIGH][deviation] spec:113,121 (AC20) vs design:82: hold-active becomes guard-written `input_boolean` although r14 says \"derived\" and \"No input_boolean hold flag\"; AD-40's \"single helper added\u2026 hold-active\" is ambiguous and only AD-41/46/47 are declared deviations. Consequence: stale/off boolean lets registered policy write during a hold. Fix: provision template sensor, or name the bound with write-failure/reconciliation + amend design:82/AC9.\n3. [HIGH][error-path] spec:113: \"mirror authoritative next run re-renders from helper reads\" is impossible (no run memory; B/L/trajectory/S/R have no other source); stale mirror governs the next run despite \"fail-safe, never silent drop\". Fix: define episode-reset semantics and the named loss.\n4. [HIGH][lifecycle] spec:130,141,142: T9 needs T10's pytest exit 0 \"before T9 complete\"; T10 is blockedBy T9 and RED needs the pre-T9 placeholder; T9 also expects oracles it may not author. Fix: AC18/19 evidence = T10 GREEN; T9 = files + loader inspection; record RED pre-step.\n5. [HIGH][feasibility] spec:116,121,193 (also design:53,89): `max_runs` is not a Core key \u2014 `mode: queued` + `max:`. T9 writing it yields invalid YAML; writing `max:` fails AC20's literal inspection. Fix: `max: 50` / `max: 8`.\n6. [MEDIUM][traceability] spec:130 vs 141 vs 280: projection/state give T9 [AC18,19,20,22]; prose adds \"preserved\" AC1/3/4/6/7/8/9/14; handoff 280 drops AC20 yet repeats that preserved list; no AC1-14 ownerTaskIds name T9. Fix: align 141/280 to projection or add T9 owners + evidence routing.\n7. [MEDIUM][gap] spec:113 vs 114: AD-41's \"restart baseline epoch\"/\"mirror episode epoch\" exists in no mirror field/helper and the guard has no memory \u21d2 r\u2264baseline exclusion unimplementable. Fix: add `RB=epoch`, or r14 wording \"startup-scan slots never apply to the restarted episode\".\n8. [MEDIUM][feasibility] spec:119 AD-46: `object` selector accepts arbitrary YAML incl. list-of-mappings (code-editor), so per-entry literals are expressible \u2014 narrowing is a UI-form choice, not R17's \"cannot express\", needing owner acceptance (acceptance-change); \"static-as-JSON-text\" vs AC22/AC13 dynamic `request_parameter==on-minutes|0` has no variable/rendering contract \u21d2 oracle undefined. Fix: object-selector entries or owner acceptance; specify action variables.\n9. [MEDIUM][oracle] spec:191 vs 121: AC18 \"exactly one climate entity input and one recalc script input\" fails once register script + ~15 helper entity inputs exist \u21d2 literal assertion fails/weakens. Fix: one climate entity, no live defaults, AD-48 inputs present.\n10. [MEDIUM][oracle] AC19 S5 vs AC21/R8: \"recalc calls <=1\" passes a never-discharging guard against \"exact recalc call counts\". Fix: exactly one + correlation, or split deferred fixtures.\n11. [MEDIUM][evidence] execution-state.json envelope vs spec:153: recorded writePaths end at T8/design docs; T9-T11 effects absent \u21d2 dispatch preflight rejects. Fix: coordinator envelope amendment before dispatch.\nLOW: AD-48 \"every helper exactly one writer\" false (release-request user+guard; recalc-result policy+guard; spec:121); AC19 S1 \"no commit at t0+4s\" specifies no run then \u21d2 vacuous; guard-state/attribution/recalc-result/recirc-last-request lack min0/max255 (default max=100 truncation, CR3-N1 class); preserved AC9/design:61 ingestion-ack text contradicts AD-41.\n\n### Open Questions\n- LOW: object-selector/`max` semantics on Core 2026.12.0.dev0 not verified in-repo (docs-based).\n\n### Positive Observations\n- AD-42 decouples verdict latency from hold epochs; AD-41/46/47 name deviations rather than silently narrowing; AD-45 pins Core and bars plain-YAML proof; AC18-22 carry forbidden-call/call-count oracles; AD-46 enumerates OUT items.\n\n### Recommendation\nREQUEST CHANGES\n"
+}

@@ -1,0 +1,41 @@
+{
+  "taskId": "T10",
+  "feature": "manual-climate-override",
+  "spec": ".omp/artifacts/manual-climate-override-blueprint-r15-spec-r20.md",
+  "specSha256": "4fba410eb3a9995aa836d8f2eef67a360d1da76ca487c5024cc9a6e1a27b9673",
+  "filesWritten": [
+    "tests/test_manual_climate_override_guard.py",
+    "tests/conftest.py",
+    ".omp/artifacts/receipt_T10.json"
+  ],
+  "command": ".venv/bin/python -m pytest tests/test_manual_climate_override_guard.py -q",
+  "exitCode": 0,
+  "testCount": 17,
+  "result": "17 passed, 5 warnings in 13.46s (verified twice, exit 0 both runs)",
+  "redBaseline": "17 failed / 0 errors vs placeholder/invalid blueprint (RED phase, pre-T9); GREEN phase 3 passed/14 failed at dispatch start",
+  "pin": "homeassistant 2026.12.0.dev0 asserted first in collection (test_ac18_no_plain_yaml_schema_claim_and_pin)",
+  "disposition": {
+    "item1_fixture_dates": "fixed test-side: guard fixture freezes clock at T0 before automation setup so time_pattern tracker schedules from T0",
+    "item2_provisioning_list_form": "fixed test-side: conftest provisioning loader handles Core list-form template: section (sensor.hold_active registers)",
+    "item3_live_defaults": "fixed test-side: numeric/boolean/object tuning defaults exempt per AD-48; only entity-selector defaults must be empty",
+    "item4_last_triggered": "fixed test-side: helper resolves instance entity by blueprint alias (automation.manual_climate_override_guard), falls back to automation.* scan",
+    "item5_setup_offset": "fixed test-side: expectations use actual edit stamp T0+1s (deadline = edit+120min exact assertions kept)",
+    "item6_s5_occupancy": "fixed test-side: occupancy_entry passed via indirect guard parametrize; S5 also fixed to baseline 21 then edit 23 (was 23 twice, no candidate episode)",
+    "item7_s8_ack_window": "fixed test-side (no blueprint defect): dropped-ack fixture removes script.register service before settle tick per AC19 S8 parenthetical; slot payloads stand, K marker in mirror blocks corroboration for second episode, verdict unattributed with exact deadline",
+    "item8_ac22_fan_out": "fixed test-side (no blueprint defect): heterogeneous demand_entries + two recirc_targets configured via indirect guard parametrize at setup (was configured only in dead code path after settle); fan-out produces one call per target with entry literals/static params, recirc_last on",
+    "extra_harness_fixes": [
+      "blueprint_inputs read blueprint: -> input: nesting (instance was built with no inputs)",
+      "advance() steps minute-by-minute: async_fire_time_changed only fires its entry snapshot, so long jumps skipped intermediate ticks (timeout retries/expiry ticks)",
+      "process TZ pinned to UTC + dt_util default TZ UTC in fixture: HA as_timestamp() on naive input_datetime strings uses system local TZ, shifting deadline epochs +5h on EST hosts so expiry never became due",
+      "entity removal in fixture teardown cancels time_pattern/template trackers (no lingering-timer errors)",
+      "S5/S6 result injection aligned to exact first-call tick (ok consumed / error before timeout, per spec oracles); mirror correlation asserted while in-flight",
+      "SLOTS expanded to intent_slot_1..8 per blueprint inputs"
+    ]
+  },
+  "blockers": [],
+  "notes": [
+    "No blueprint/provisioning/README files edited in this dispatch; all fixes test-side in tests/conftest.py and tests/test_manual_climate_override_guard.py.",
+    "No oracle weakened: exact-deadline, exact call-count, attribution-string, mirror-field and forbidden-climate-call assertions retained; changes supply missing fixture preconditions (baseline edit, occupancy/safety/demand inputs, ok/error results, dropped ack) mandated by the r20 spec oracles.",
+    "Deterministic, no network/live instance: in-process hass with mocked recalc script service and synthetic climate entities."
+  ]
+}

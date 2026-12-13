@@ -1,0 +1,53 @@
+{
+ "role": "code-reviewer",
+ "reviewerId": "codereviewer-guard-blueprint-r20",
+ "candidateId": "manual-climate-override-blueprint-r20",
+ "revision": "r20",
+ "authorIds": [
+  "planner:GuardSpecImpl15R20"
+ ],
+ "inputs": [
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/manual-climate-override-blueprint-r15-spec-r20.md",
+   "sha256": "4fba410eb3a9995aa836d8f2eef67a360d1da76ca487c5024cc9a6e1a27b9673"
+  },
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.scratch/manual-climate-override/issues/02-blueprint-implementation.md",
+   "sha256": "1399333fc56e36aab8d51290541ea0260ad9dbef5e11aed1236b1209e72a5956"
+  }
+ ],
+ "dispatches": [
+  {
+   "name": "CodeReviewGuardBlueprintR20",
+   "agent": "code-reviewer",
+   "reviewerId": "codereviewer-guard-blueprint-r20",
+   "targetCandidateId": "manual-climate-override-blueprint-r20",
+   "targetRevision": "r20",
+   "taskSha256": "6ee05bdc146048c3a9be46edc370f7f4550e23b731f022ca36eca9b2d09f8286",
+   "instructionsSha256": "6ee05bdc146048c3a9be46edc370f7f4550e23b731f022ca36eca9b2d09f8286",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-blueprint-r15-spec-r20.md",
+     ".scratch/manual-climate-override/issues/02-blueprint-implementation.md"
+    ]
+   }
+  },
+  {
+   "name": "CriticGuardBlueprintR20",
+   "agent": "critic",
+   "reviewerId": "critic-guard-blueprint-r20",
+   "targetCandidateId": "manual-climate-override-blueprint-r20",
+   "targetRevision": "r20",
+   "taskSha256": "a1b58cbb0d83fb4742830906e34037c5efd250576032acfadcfd141da67c30b7",
+   "instructionsSha256": "a1b58cbb0d83fb4742830906e34037c5efd250576032acfadcfd141da67c30b7",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-blueprint-r15-spec-r20.md",
+     ".scratch/manual-climate-override/issues/02-blueprint-implementation.md"
+    ]
+   }
+  }
+ ],
+ "invocationId": "034815f7-1f12-455c-9e66-0f758e1cc88c",
+ "output": "## Code Review Summary\n\n**Subject:** specification mode, repair pass \u2014 round 5 (CR #6)\n**Candidate:** r20 sha256 4fba410eb3a9995aa836d8f2eef67a360d1da76ca487c5024cc9a6e1a27b9673\n**Files Reviewed:** 2\n**New Issues:** 0 (2 supplied dispositions verified closed)\n\n**Verdict: PASS**\n\nClosure: C1-T10-RED-ordering closed (phased RED pre-T9 no dependency, GREEN post-T9 sole evidence; projection T10 blockedBy []; no cycle, no bypass). CR-G2-R1-H1 closed (preamble attribution r18 input_boolean only, r19 fan-safety split).\n\n### Recommendation\nAPPROVE\n"
+}

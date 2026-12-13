@@ -1,0 +1,13 @@
+{
+ "i": "Dispatching CriticGuardBlueprintR17",
+ "context": "Mode: specification, pass: repair-round-2. Candidate manual-climate-override-blueprint-r17 revision r17. SpecDD gate: CR-F1..F7 dispositions, no self-authorized narrowing remains, ticket correspondence AC18-AC22, projection symmetry, envelope writePaths. Read .omp/artifacts/manual-climate-override-blueprint-r15-spec-r17.md (sha256 bff5e7376fcff480e66abb17f6e6ed5e6c3d36fd60ca714220218e1aec7acea4) and .scratch/manual-climate-override/issues/02-blueprint-implementation.md. Verdict PASS or REVISE at top.\n\n```review-read-set\n{\"paths\": [\".omp/artifacts/manual-climate-override-blueprint-r15-spec-r17.md\", \".scratch/manual-climate-override/issues/02-blueprint-implementation.md\"]}\n```",
+ "tasks": [
+  {
+   "i": "Review r17 CriticGuardBlueprintR17",
+   "name": "CriticGuardBlueprintR17",
+   "agent": "critic",
+   "task": "Mode: specification, pass: repair-round-2. Candidate manual-climate-override-blueprint-r17 revision r17. SpecDD gate: CR-F1..F7 dispositions, no self-authorized narrowing remains, ticket correspondence AC18-AC22, projection symmetry, envelope writePaths. Read .omp/artifacts/manual-climate-override-blueprint-r15-spec-r17.md (sha256 bff5e7376fcff480e66abb17f6e6ed5e6c3d36fd60ca714220218e1aec7acea4) and .scratch/manual-climate-override/issues/02-blueprint-implementation.md. Verdict PASS or REVISE at top.\n\n```review-read-set\n{\"paths\": [\".omp/artifacts/manual-climate-override-blueprint-r15-spec-r17.md\", \".scratch/manual-climate-override/issues/02-blueprint-implementation.md\"]}\n```",
+   "solutionSpace": "independent specification review; findings only"
+  }
+ ]
+}

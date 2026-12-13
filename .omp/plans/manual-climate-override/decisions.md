@@ -16,3 +16,11 @@
 [AUTO-DECISION]: assembled manual-climate-override manual-climate-override-repair-r11-spec-r12 delta=80b0502be8aae58e033f865e8dbadc68ff1aa8bf661df1afe85e26ab8a6f442e
 [AUTO-DECISION]: assembled manual-climate-override manual-climate-override-repair-r12-spec-r13 delta=aa250b9a9e6300d1faa0c59e91bd56be191d39d8ad5bd3a4cffb21149c64aeda
 [AUTO-DECISION]: assembled manual-climate-override manual-climate-override-repair-r13-spec-r14 delta=3cf93fefe7417bfa6bdb785427aa2e3bb6fbc2b857bb21263e58acdcfbbd5975
+[AUTO-DECISION]: assembled manual-climate-override manual-climate-override-blueprint-r15-spec-r15 delta=a8633974edc12222da1a398460ba2c5654dbd2e3f8d6838380e3630c8b23c896
+[AUTO-DECISION]: assembled manual-climate-override manual-climate-override-blueprint-r15-spec-r15 delta=696fa46700b45d52461b4ee57e09440a2f1a0fead41df58353402432456a624f
+[AUTO-DECISION]: assembled manual-climate-override manual-climate-override-blueprint-r15-spec-r15 delta=862375246ddea553cf5de870ce9e0f79b507cf47966cc32160076eb1d5e07d7b
+[AUTO-DECISION]: assembled manual-climate-override manual-climate-override-blueprint-r15-spec-r16 delta=bc58b452921d46c781c075961a30579ec06f656feb490e415425746b7f2d066e
+[AUTO-DECISION]: assembled manual-climate-override manual-climate-override-blueprint-r15-spec-r17 delta=d0413f71f5b9ba94bec94b52d872022cddc412ab7536682817a322f2b0254349
+[AUTO-DECISION]: assembled manual-climate-override manual-climate-override-blueprint-r15-spec-r18 delta=09e62e18587186bd3d15606ee51185e575934307469b1da79f19868ac672d02c
+[AUTO-DECISION]: assembled manual-climate-override manual-climate-override-blueprint-r15-spec-r19 delta=5bec1553c1a2c95bd155b2f05c82a77a3983633e22a3f9e9ca48b2b50f36fc9d
+[AUTO-DECISION]: assembled manual-climate-override manual-climate-override-blueprint-r15-spec-r20 delta=f7cc12f780d722c854cf379ecb6b8a4db7ffee05b2954f0a6b0b4225887a10f8

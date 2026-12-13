@@ -1,0 +1,53 @@
+{
+ "role": "code-reviewer",
+ "reviewerId": "codereviewer-guard-blueprint-r17",
+ "candidateId": "manual-climate-override-blueprint-r17",
+ "revision": "r17",
+ "authorIds": [
+  "planner:GuardSpecImpl15R17"
+ ],
+ "inputs": [
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/manual-climate-override-blueprint-r15-spec-r17.md",
+   "sha256": "bff5e7376fcff480e66abb17f6e6ed5e6c3d36fd60ca714220218e1aec7acea4"
+  },
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.scratch/manual-climate-override/issues/02-blueprint-implementation.md",
+   "sha256": "1399333fc56e36aab8d51290541ea0260ad9dbef5e11aed1236b1209e72a5956"
+  }
+ ],
+ "dispatches": [
+  {
+   "name": "CodeReviewGuardBlueprintR17",
+   "agent": "code-reviewer",
+   "reviewerId": "codereviewer-guard-blueprint-r17",
+   "targetCandidateId": "manual-climate-override-blueprint-r17",
+   "targetRevision": "r17",
+   "taskSha256": "8bf72f5c518a61629d8cd609c28c5af84ac410dc2e794b99197ee9c559e90f76",
+   "instructionsSha256": "8bf72f5c518a61629d8cd609c28c5af84ac410dc2e794b99197ee9c559e90f76",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-blueprint-r15-spec-r17.md",
+     ".scratch/manual-climate-override/issues/02-blueprint-implementation.md"
+    ]
+   }
+  },
+  {
+   "name": "CriticGuardBlueprintR17",
+   "agent": "critic",
+   "reviewerId": "critic-guard-blueprint-r17",
+   "targetCandidateId": "manual-climate-override-blueprint-r17",
+   "targetRevision": "r17",
+   "taskSha256": "36ea9701553e278902cf1643c75d01976fe916758e8bf897fb7032ceb822817d",
+   "instructionsSha256": "36ea9701553e278902cf1643c75d01976fe916758e8bf897fb7032ceb822817d",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-blueprint-r15-spec-r17.md",
+     ".scratch/manual-climate-override/issues/02-blueprint-implementation.md"
+    ]
+   }
+  }
+ ],
+ "invocationId": "e4e67600-15cd-4c24-9e20-15ba61172478",
+ "output": "**Verdict: REQUEST CHANGES**\nMode: specification, repair-round-2 (r16\u2192r17). Reviewed: r17 candidate (changed regions + anchors), ticket 02 AC-impl-1..5, r16 round-2 findings, r17 delta, pinned Core source.\n\n**Closure evidence:** F1 CLOSED \u2014 AD-46 per-entry object-selector semantics restored, no owner-accepted narrowing claimed, reject=blocker/fallback-prohibited gate, AC13:249/AC22:258 heterogeneous+multi-target oracles. F2 CLOSED \u2014 K field 14, budget re-derived 253\u2264255, prune-before-evaluate (AD-41:170), bits only at consumption, X monotonic; AD-47:176 names the closure; S8 (255) asserts no stand-down inside the ack window plus prune/refill. F3 PARTIAL \u2014 by-name double-count fix correct; selector type infeasible (finding 1). F4 CLOSED \u2014 mirror write+read-back first, zero side effects on failure, per-point losses, overflow fail-safe. F5 CLOSED \u2014 S1 real minute-boundary trigger, last_triggered advance, explicit no-verdict observation. F6 CLOSED \u2014 T9 RED limited to T9 evidence; AC19 oracles T10-owned. F7 CLOSED \u2014 AD-44 R sole match authority; AC9:245 refreshed copy; S5 correlation vs rendered R.\n\n**Findings**\n1. [HIGH][infeasible-oracle] AC18 requires a nonexistent \"script\" selector. File: spec:254 (also AD-48:177). Confidence HIGH. AC18 demands \"script for recalc_action/register_script\" / \"(script selector)\" while also requiring AUTOMATION_BLUEPRINT_SCHEMA construction to pass. Pinned Core 2026.12.0.dev0 registers selectors only in helpers/selector.py; there is no \"script\" (entity, object, action); `_get_selector_type_and_class` raises Invalid(\"Unknown selector type script found\"); blueprint/schemas.py runs `selector.validate_selector` on each input at load. So AC18 as written is unsatisfiable. Fix: specify `selector: entity` with `filter: {domain: script}` for recalc_action/register_script, assert both inputs by name plus that domain filter in AC18/T10, and drop the \"script selector\" type wording.\n2. [LOW][contract] AD-46:175 adds input_boolean to demand/safety default-on sets, contradicting preserved r14 defaults (binary_sensor/switch; binary_sensor/switch/fan; other domains require explicit literal). Consequence: input_boolean demand r14 treats as probe-disabled/unknown becomes known-on; safety loses probe-error visibility. Fix: drop input_boolean from demand/safety defaults or record explicit named deviation. Confidence HIGH.\n\n**Open Questions (low confidence):** (a) AD-41 X uses consumed intent r_reg while prune compares standing r \u2014 clarify wording. (b) AC21 imports Core's tests.components.blueprint.conftest while repo tests/ dir may shadow it; feasible only with Core root on sys.path \u2014 not executed.\n\n**Positives:** mirror budget verified field by field (253); fail-safe overflow; S8 assertions; S2/S5 exact-count oracles; symmetric T9/T10 ownership; AC9 refresh on RESET.\n**Limits:** specification mode; no shell/pytest/Git/LSP; digests not recomputed; schema conclusion derived from pinned Core source, not executed.\n\n### Recommendation\nREQUEST CHANGES\n"
+}

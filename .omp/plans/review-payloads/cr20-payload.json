@@ -1,0 +1,13 @@
+{
+ "i": "Dispatching CodeReviewGuardBlueprintR20",
+ "context": "Mode: specification, pass: repair-round-5 (owner grant +2, CR #6). Candidate manual-climate-override-blueprint-r20 revision r20 repairs Critic C1 (T10 phased RED-before-T9 / GREEN-after ordering, projection blockedBy reconciled) and CR LOW preamble attribution. Verify dispositions; dependency graph must admit RED evidence without bypass. Read .omp/artifacts/manual-climate-override-blueprint-r15-spec-r20.md (sha256 4fba410eb3a9995aa836d8f2eef67a360d1da76ca487c5024cc9a6e1a27b9673) and .scratch/manual-climate-override/issues/02-blueprint-implementation.md. Verdict PASS or REQUEST CHANGES at top.\n\n```review-read-set\n{\"paths\": [\".omp/artifacts/manual-climate-override-blueprint-r15-spec-r20.md\", \".scratch/manual-climate-override/issues/02-blueprint-implementation.md\"]}\n```",
+ "tasks": [
+  {
+   "i": "Review r20 CodeReviewGuardBlueprintR20",
+   "name": "CodeReviewGuardBlueprintR20",
+   "agent": "code-reviewer",
+   "task": "Mode: specification, pass: repair-round-5 (owner grant +2, CR #6). Candidate manual-climate-override-blueprint-r20 revision r20 repairs Critic C1 (T10 phased RED-before-T9 / GREEN-after ordering, projection blockedBy reconciled) and CR LOW preamble attribution. Verify dispositions; dependency graph must admit RED evidence without bypass. Read .omp/artifacts/manual-climate-override-blueprint-r15-spec-r20.md (sha256 4fba410eb3a9995aa836d8f2eef67a360d1da76ca487c5024cc9a6e1a27b9673) and .scratch/manual-climate-override/issues/02-blueprint-implementation.md. Verdict PASS or REQUEST CHANGES at top.\n\n```review-read-set\n{\"paths\": [\".omp/artifacts/manual-climate-override-blueprint-r15-spec-r20.md\", \".scratch/manual-climate-override/issues/02-blueprint-implementation.md\"]}\n```",
+   "solutionSpace": "independent specification review; findings only"
+  }
+ ]
+}

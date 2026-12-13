@@ -1,0 +1,13 @@
+{
+ "i": "Dispatching CodeReviewGuardBlueprintR18",
+ "context": "Mode: specification, pass: repair-round-3. Candidate manual-climate-override-blueprint-r18 revision r18 repairs CR-G1 (script selector type -> entity selector + domain script filter) and CR-G2 (input_boolean removed from demand/safety default-on sets). Verify dispositions and review independently vs ticket 02 and preserved r14 design. Read .omp/artifacts/manual-climate-override-blueprint-r15-spec-r18.md (sha256 ca99543e7b806c20ee97a5b863ceb99260b77f494e0fd9bdda72f57b44182b76) and .scratch/manual-climate-override/issues/02-blueprint-implementation.md. Verdict PASS or REQUEST CHANGES at top.\n\n```review-read-set\n{\"paths\": [\".omp/artifacts/manual-climate-override-blueprint-r15-spec-r18.md\", \".scratch/manual-climate-override/issues/02-blueprint-implementation.md\"]}\n```",
+ "tasks": [
+  {
+   "i": "Review r18 CodeReviewGuardBlueprintR18",
+   "name": "CodeReviewGuardBlueprintR18",
+   "agent": "code-reviewer",
+   "task": "Mode: specification, pass: repair-round-3. Candidate manual-climate-override-blueprint-r18 revision r18 repairs CR-G1 (script selector type -> entity selector + domain script filter) and CR-G2 (input_boolean removed from demand/safety default-on sets). Verify dispositions and review independently vs ticket 02 and preserved r14 design. Read .omp/artifacts/manual-climate-override-blueprint-r15-spec-r18.md (sha256 ca99543e7b806c20ee97a5b863ceb99260b77f494e0fd9bdda72f57b44182b76) and .scratch/manual-climate-override/issues/02-blueprint-implementation.md. Verdict PASS or REQUEST CHANGES at top.\n\n```review-read-set\n{\"paths\": [\".omp/artifacts/manual-climate-override-blueprint-r15-spec-r18.md\", \".scratch/manual-climate-override/issues/02-blueprint-implementation.md\"]}\n```",
+   "solutionSpace": "independent specification review; findings only"
+  }
+ ]
+}

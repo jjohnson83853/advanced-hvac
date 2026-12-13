@@ -1,0 +1,506 @@
+# Provisioning for the manual climate override guard blueprint.
+# Merge these top-level keys into your Home Assistant configuration, or create
+# the equivalents in the UI with the same names/types/initials. The blueprint
+# itself creates no helpers.
+input_datetime:
+  hold_until:
+    name: hold_until
+    has_date: true
+    has_time: true
+    initial: "1970-01-01T00:00:00"
+  last_edit:
+    name: last_edit
+    has_date: true
+    has_time: true
+    initial: "1970-01-01T00:00:00"
+input_text:
+  attribution:
+    name: attribution
+    min: 0
+    max: 255
+    initial: ""
+  guard_state:
+    name: guard_state
+    min: 0
+    max: 255
+    initial: ""
+  guard_mirror:
+    name: guard_mirror
+    min: 0
+    max: 255
+    initial: ""
+  commanded_snapshot:
+    name: commanded_snapshot
+    min: 0
+    max: 255
+    initial: ""
+  intent_slot_1:
+    name: intent_slot_1
+    min: 0
+    max: 255
+    initial: ""
+  intent_slot_2:
+    name: intent_slot_2
+    min: 0
+    max: 255
+    initial: ""
+  intent_slot_3:
+    name: intent_slot_3
+    min: 0
+    max: 255
+    initial: ""
+  intent_slot_4:
+    name: intent_slot_4
+    min: 0
+    max: 255
+    initial: ""
+  intent_slot_5:
+    name: intent_slot_5
+    min: 0
+    max: 255
+    initial: ""
+  intent_slot_6:
+    name: intent_slot_6
+    min: 0
+    max: 255
+    initial: ""
+  intent_slot_7:
+    name: intent_slot_7
+    min: 0
+    max: 255
+    initial: ""
+  intent_slot_8:
+    name: intent_slot_8
+    min: 0
+    max: 255
+    initial: ""
+  generation_seq:
+    name: generation_seq
+    min: 0
+    max: 255
+    initial: "0"
+  generation_highwater:
+    name: generation_highwater
+    min: 0
+    max: 255
+    initial: ""
+  recalc_result:
+    name: recalc_result
+    min: 0
+    max: 255
+    initial: ""
+  probe:
+    name: probe
+    min: 0
+    max: 255
+    initial: ""
+  recirc_last_request:
+    name: recirc_last_request
+    min: 0
+    max: 255
+    initial: ""
+input_boolean:
+  release_request:
+    name: release_request
+    initial: false
+template:
+  - sensor:
+      - name: hold_active
+        unique_id: mco_hold_active
+        state: |
+          {% set gs = states('input_text.guard_state') %}
+          {% set hu = states('input_datetime.hold_until') %}
+          {% if gs in ['unknown', 'unavailable'] or hu in ['unknown', 'unavailable'] %}
+            unavailable
+          {% elif 'provisional' in gs or 'held' in gs or 'recalc-pending' in gs or 'pending' in gs %}
+            on
+          {% elif hu is defined and hu not in ['unknown', 'unavailable', 'none', ''] and as_timestamp(hu, 0) > as_timestamp(now()) and as_timestamp(hu, 0) > 86400 %}
+            on
+          {% else %}
+            off
+          {% endif %}
+script:
+  register:
+    alias: "Manual climate override register"
+    mode: queued
+    max: 8
+    fields:
+      mode:
+        description: "register, confirm, ack or probe"
+        example: "register"
+      writer:
+        example: "policy1"
+      w:
+        example: "policy1"
+      intent_class:
+        example: "c"
+      c:
+        example: "c"
+      k:
+        example: "key1"
+      idempotency_key:
+        example: "key1"
+      key:
+        example: "key1"
+      expected:
+        selector:
+          object: {}
+      e:
+        selector:
+          object: {}
+      expected_temperature:
+        example: ""
+      expected_target_temp_low:
+        example: ""
+      expected_target_temp_high:
+        example: ""
+      expected_hvac_mode:
+        example: ""
+      temperature:
+        example: ""
+      target_temp_low:
+        example: ""
+      target_temp_high:
+        example: ""
+      hvac_mode:
+        example: ""
+      g:
+        example: "1"
+      rr:
+        example: "1"
+      r_reg:
+        example: "1"
+      slot:
+        example: 1
+      payload:
+        example: ""
+    sequence:
+      - variables:
+          mode_in: "{{ mode | default('probe') | string }}"
+          # Canonical mint epoch E: sampled exactly once, first assignment of a
+          # register-mode run (confirm stamps its own r in confirm runs only).
+          mint_epoch: "{{ now().timestamp() | int if (mode | default('probe') | string) == 'register' else 0 }}"
+          writer_in: "{{ (writer if writer is defined and writer else w) | default('', true) | string }}"
+          class_in: "{{ (intent_class if intent_class is defined and intent_class else c) | default('c', true) | string }}"
+          key_in: "{{ (k if k is defined and k else (idempotency_key if idempotency_key is defined and idempotency_key else key)) | default('', true) | string }}"
+          seq_raw: "{{ states('input_text.generation_seq') }}"
+          hw_raw: "{{ states('input_text.generation_highwater') }}"
+      # ---------------- probe mode ----------------
+      - if:
+          - condition: template
+            value_template: "{{ mode_in == 'probe' }}"
+        then:
+          - variables:
+              seq_norm: >-
+                {% set s = seq_raw | string | trim %}
+                {% if s.isdigit() %}{{ s.lstrip('0') or '0' }}{% else %}{{ s }}{% endif %}
+          - if:
+              - condition: template
+                value_template: "{{ not seq_norm.isdigit() or seq_norm | int > 9999999999 }}"
+            then:
+              - variables:
+                  probe_status: "config-error"
+              - variables:
+                  probe_resp_invalid: "{{ {'status': 'probe', 'w': writer_in | default('', true) | string, 'k': key_in | default('', true) | string} }}"
+              - stop: "probe config-error"
+                response_variable: probe_resp_invalid
+                # fallthrough replaced below by explicit stops
+          - if:
+              - condition: template
+                value_template: "{{ seq_norm != (seq_raw | string | trim) }}"
+            then:
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.generation_seq
+                data:
+                  value: "{{ seq_norm }}"
+          - variables:
+              probe_resp_ok: "{{ {'status': 'probe', 'w': writer_in | default('', true) | string, 'k': key_in | default('', true) | string} }}"
+          - stop: "probe ok"
+            response_variable: probe_resp_ok
+      # helper response placeholders are provided by the stops above; when the
+      # normalised seq differs the branch above still reaches the ok stop.
+      # ---------------- ack mode ----------------
+      - if:
+          - condition: template
+            value_template: "{{ mode_in == 'ack' }}"
+        then:
+          - variables:
+              ack_slot: "{{ ('input_text.intent_slot_' ~ (slot | int)) if slot is defined else '' }}"
+              ack_payload: "{{ payload | default('', true) | string }}"
+              ack_current: "{{ states('input_text.intent_slot_' ~ (slot | int)) if slot is defined else '' }}"
+          - if:
+              - condition: template
+                value_template: "{{ slot is defined and ack_current == ack_payload and ack_payload != '' }}"
+            then:
+              - action: input_text.set_value
+                target:
+                  entity_id: "{{ ack_slot }}"
+                data:
+                  value: ""
+              - variables:
+                  ack_after: "{{ states(ack_slot) }}"
+              - if:
+                  - condition: template
+                    value_template: "{{ ack_after != '' }}"
+                then:
+                  - variables:
+                      ack_resp_fail: "{{ {'status': 'ack', 'w': writer_in | default('', true) | string, 'k': key_in | default('', true) | string} }}"
+                  - stop: "ack read-back failed"
+                    response_variable: ack_resp_fail
+              - variables:
+                  ack_resp_ok: "{{ {'status': 'ack', 'w': writer_in | default('', true) | string, 'k': key_in | default('', true) | string} }}"
+              - stop: "ack cleared"
+                response_variable: ack_resp_ok
+          - variables:
+              ack_resp_superseded: "{{ {'status': 'ack-superseded', 'w': writer_in | default('', true) | string, 'k': key_in | default('', true) | string} }}"
+          - stop: "ack-superseded"
+            response_variable: ack_resp_superseded
+      # ---------------- shared validation (register/confirm) ----------------
+      - variables:
+          w_ok: "{{ writer_in | length >= 1 and writer_in | length <= 16 and (writer_in | regex_match('^[A-Za-z0-9_-]+$')) }}"
+          k_ok: "{{ key_in | length >= 1 and key_in | length <= 24 and (key_in | regex_match('^[A-Za-z0-9_-]+$')) }}"
+          class_ok: "{{ class_in in ['c', 's'] }}"
+      - variables:
+          _exp_d: "{{ expected if expected is defined and expected is mapping else (e if e is defined and e is mapping else {}) }}"
+          exp_t: >-
+            {% set d = _exp_d %}{% if d is mapping and 't' in d %}{{ d['t'] }}{% elif d is mapping and 'temperature' in d %}{{ d['temperature'] }}{% elif temperature is defined %}{{ temperature }}{% elif expected_temperature is defined %}{{ expected_temperature }}{% else %}{{ '~' }}{% endif %}
+          exp_l: >-
+            {% set d = _exp_d %}{% if d is mapping and 'l' in d %}{{ d['l'] }}{% elif d is mapping and 'target_temp_low' in d %}{{ d['target_temp_low'] }}{% elif target_temp_low is defined %}{{ target_temp_low }}{% elif expected_target_temp_low is defined %}{{ expected_target_temp_low }}{% else %}{{ '~' }}{% endif %}
+          exp_h: >-
+            {% set d = _exp_d %}{% if d is mapping and 'h' in d %}{{ d['h'] }}{% elif d is mapping and 'target_temp_high' in d %}{{ d['target_temp_high'] }}{% elif target_temp_high is defined %}{{ target_temp_high }}{% elif expected_target_temp_high is defined %}{{ expected_target_temp_high }}{% else %}{{ '~' }}{% endif %}
+          exp_m: >-
+            {% set d = _exp_d %}{% if d is mapping and 'm' in d %}{{ d['m'] }}{% elif d is mapping and 'hvac_mode' in d %}{{ d['hvac_mode'] }}{% elif hvac_mode is defined %}{{ hvac_mode }}{% elif expected_hvac_mode is defined %}{{ expected_hvac_mode }}{% else %}{{ '~' }}{% endif %}
+      - variables:
+          exp_found: "{{ exp_t != '~' or exp_l != '~' or exp_h != '~' or exp_m != '~' }}"
+      - variables:
+          exp_bad: >-
+            {{ false or (exp_t != '~' and (exp_t | string | length > 8 or not (exp_t is number or (exp_t | string) is match('^-?[0-9]+(\\.[0-9]+)?$'))))
+               or (exp_l != '~' and (exp_l | string | length > 8 or not (exp_l is number or (exp_l | string) is match('^-?[0-9]+(\\.[0-9]+)?$'))))
+               or (exp_h != '~' and (exp_h | string | length > 8 or not (exp_h is number or (exp_h | string) is match('^-?[0-9]+(\\.[0-9]+)?$'))))
+               or (exp_m != '~' and ((exp_m | string) | length > 16 or not ((exp_m | string) is match('^[a-z_]+$')))) }}
+          seq_digits_ok: "{{ (seq_raw | string | trim).isdigit() and (seq_norm is defined) }}"
+          seq_int: "{{ ((seq_raw | string | trim).lstrip('0') or '0') | int if (seq_raw | string | trim).isdigit() else -1 }}"
+          hw_parts: >-
+            {% set h = hw_raw | string | trim %}
+            {% if h == '' or h == '0:0' %}{{ {'epoch': 0, 'maxg': 0} | tojson }}
+            {% elif ':' in h %}{{ {'epoch': (h.split(':')[0] | int(0)), 'maxg': (h.split(':')[1] | int(0))} | tojson }}
+            {% else %}{{ {'epoch': -1, 'maxg': -1} | tojson }}{% endif %}
+      # ---------------- confirm mode ----------------
+      - if:
+          - condition: template
+            value_template: "{{ mode_in == 'confirm' }}"
+        then:
+          - variables:
+              confirm_stamp: "{{ now().timestamp() | int }}"
+              g_in: "{{ (g | string) if g is defined and g is not none else '' }}"
+              rr_in: "{{ ((rr if rr is defined and rr is not none else r_reg) | string) if (rr is defined and rr is not none) or (r_reg is defined and r_reg is not none) else '' }}"
+          - if:
+              - condition: template
+                value_template: >-
+                  {{ not w_ok or not k_ok or not class_ok or not g_in.isdigit() or g_in != (g_in.lstrip('0') or '0') and g_in != '0' or not rr_in.isdigit() or (rr_in != (rr_in.lstrip('0') or '0') and rr_in != '0') }}
+            then:
+              - variables:
+                  confirm_resp_bad: "{{ {'status': 'confirm', 'w': writer_in | default('', true) | string, 'k': key_in | default('', true) | string, 'g': g_in, 'r_reg': rr_in} }}"
+              - stop: "confirm rejected"
+                response_variable: confirm_resp_bad
+          - variables:
+              confirm_payload: >-
+                {{ {'w': writer_in, 'c': class_in, 'k': key_in, 'g': g_in | int, 'rr': rr_in | int, 'r': confirm_stamp, 'cf': 1} | tojson }}
+          - if:
+              - condition: template
+                value_template: "{{ confirm_payload | length > 200 }}"
+            then:
+              - variables:
+                  confirm_resp_big: "{{ {'status': 'confirm', 'w': writer_in | default('', true) | string, 'k': key_in | default('', true) | string, 'g': g_in, 'r_reg': rr_in} }}"
+              - stop: "confirm oversize rejected"
+                response_variable: confirm_resp_big
+          - variables:
+              _confirm_pick: >-
+                {% set ns = namespace(idx=0, expired_idx=0) %}
+                {% for i in range(1, 9) %}
+                {% set raw = states('input_text.intent_slot_' ~ i) %}
+                {% set rec = raw | from_json if raw is string and raw.startswith('{') else {} %}
+                {% if ns.idx == 0 and raw in ['', 'unknown', 'unavailable'] %}{% set ns.idx = i %}{% endif %}
+                {% if ns.idx == 0 and rec is mapping and rec.get('cf', 0) != 1 and ((rec.get('x', (rec.get('r', 0) | int) + 60)) | int) < confirm_stamp and ns.expired_idx == 0 and rec %}{% set ns.expired_idx = i %}{% endif %}
+                {% endfor %}
+                {{ {'idx': ns.idx, 'expired_idx': ns.expired_idx} | tojson }}
+          - variables:
+              confirm_idx: "{{ _confirm_pick.idx or _confirm_pick.expired_idx }}"
+          - if:
+              - condition: template
+                value_template: "{{ confirm_idx == 0 }}"
+            then:
+              - variables:
+                  confirm_resp_overflow: "{{ {'status': 'confirm', 'w': writer_in | default('', true) | string, 'k': key_in | default('', true) | string, 'g': g_in, 'r_reg': rr_in} }}"
+              - stop: "confirm overflow rejected"
+                response_variable: confirm_resp_overflow
+          - action: input_text.set_value
+            target:
+              entity_id: "{{ 'input_text.intent_slot_' ~ confirm_idx }}"
+            data:
+              value: "{{ confirm_payload }}"
+          - variables:
+              confirm_readback: "{{ states('input_text.intent_slot_' ~ confirm_idx) }}"
+          - if:
+              - condition: template
+                value_template: "{{ confirm_readback != confirm_payload }}"
+            then:
+              - variables:
+                  confirm_resp_rb: "{{ {'status': 'confirm', 'w': writer_in | default('', true) | string, 'k': key_in | default('', true) | string, 'g': g_in, 'r_reg': rr_in} }}"
+              - stop: "confirm read-back failed"
+                response_variable: confirm_resp_rb
+          - variables:
+              confirm_resp_ok: "{{ {'status': 'confirm', 'w': writer_in | default('', true) | string, 'k': key_in | default('', true) | string, 'g': g_in, 'r_reg': rr_in} }}"
+          - stop: "confirm ok"
+            response_variable: confirm_resp_ok
+      # ---------------- register mode ----------------
+      - if:
+          - condition: template
+            value_template: "{{ mode_in == 'register' }}"
+        then:
+          - if:
+              - condition: template
+                value_template: "{{ not w_ok or not k_ok or not class_ok or exp_bad or not exp_found }}"
+            then:
+              - variables:
+                  reg_resp_bad: "{{ {'status': 'register', 'w': writer_in | default('', true) | string, 'k': key_in | default('', true) | string} }}"
+              - stop: "register rejected"
+                response_variable: reg_resp_bad
+          - if:
+              - condition: template
+                value_template: "{{ seq_int < 0 or seq_int >= 9999999999 }}"
+            then:
+              - variables:
+                  reg_resp_seq: "{{ {'status': 'generation-exhausted', 'w': writer_in | default('', true) | string, 'k': key_in | default('', true) | string} }}"
+              - stop: "generation-exhausted"
+                response_variable: reg_resp_seq
+          - if:
+              - condition: template
+                value_template: "{{ hw_parts.epoch < 0 or hw_parts.maxg < 0 or (hw_parts.epoch == 0) != (hw_parts.maxg == 0) }}"
+            then:
+              - variables:
+                  reg_resp_hw: "{{ {'status': 'highwater', 'w': writer_in | default('', true) | string, 'k': key_in | default('', true) | string} }}"
+              - stop: "highwater malformed"
+                response_variable: reg_resp_hw
+          - variables:
+              _reg_scan: >-
+                {% set ns = namespace(dedup_idx=0, dedup_g=0, dedup_r=0, empty=0, expired=0, comfort=0, comfort_r=9999999999) %}
+                {% for i in range(1, 9) %}
+                {% set raw = states('input_text.intent_slot_' ~ i) %}
+                {% set rec = raw | from_json if raw is string and raw.startswith('{') else {} %}
+                {% set sexp = ((rec.get('x', (rec.get('r', 0) | int) + 60)) | int) if rec is mapping and rec else 0 %}
+                {% if ns.dedup_idx == 0 and rec is mapping and rec.get('cf', 0) != 1 and rec.get('k') == key_in and sexp >= mint_epoch %}{% set ns.dedup_idx = i %}{% set ns.dedup_g = rec.get('g', 0) | int %}{% set ns.dedup_r = rec.get('r', 0) | int %}{% endif %}
+                {% if ns.empty == 0 and raw in ['', 'unknown', 'unavailable'] %}{% set ns.empty = i %}{% endif %}
+                {% if ns.expired == 0 and rec is mapping and rec.get('cf', 0) != 1 and sexp > 0 and sexp < mint_epoch %}{% set ns.expired = i %}{% endif %}
+                {% if rec is mapping and rec.get('cf', 0) != 1 and rec.get('c') == 'c' and (rec.get('r', 9999999999) | int) < ns.comfort_r %}{% set ns.comfort = i %}{% set ns.comfort_r = rec.get('r', 9999999999) | int %}{% endif %}
+                {% endfor %}
+                {{ {'dedup_idx': ns.dedup_idx, 'dedup_g': ns.dedup_g, 'dedup_r': ns.dedup_r, 'empty': ns.empty, 'expired': ns.expired, 'comfort': ns.comfort, 'comfort_r': ns.comfort_r} | tojson }}
+          - if:
+              - condition: template
+                value_template: "{{ _reg_scan.dedup_idx != 0 }}"
+            then:
+              - variables:
+                  reg_resp_dedup: "{{ {'status': 'dedup', 'w': writer_in | default('', true) | string, 'k': key_in | default('', true) | string, 'g': _reg_scan.dedup_g, 'r_reg': _reg_scan.dedup_r} }}"
+              - stop: "dedup standing registration"
+                response_variable: reg_resp_dedup
+          - variables:
+              fill_idx: "{{ _reg_scan.empty or _reg_scan.expired or (_reg_scan.comfort if class_in == 's' else 0) }}"
+          - if:
+              - condition: template
+                value_template: "{{ fill_idx == 0 }}"
+            then:
+              - variables:
+                  reg_resp_overflow: "{{ {'status': 'register', 'w': writer_in | default('', true) | string, 'k': key_in | default('', true) | string} }}"
+              - stop: "register overflow rejected"
+                response_variable: reg_resp_overflow
+          - variables:
+              new_g: "{{ seq_int + 1 }}"
+          - if:
+              - condition: template
+                value_template: "{{ new_g <= hw_parts.maxg and mint_epoch <= hw_parts.epoch }}"
+            then:
+              - variables:
+                  reg_resp_remint: "{{ {'status': 'generation', 'w': writer_in | default('', true) | string, 'k': key_in | default('', true) | string} }}"
+              - stop: "generation remint rejected"
+                response_variable: reg_resp_remint
+          - variables:
+              new_hw: "{{ mint_epoch }}:{{ [hw_parts.maxg, new_g] | max }}"
+          - action: input_text.set_value
+            target:
+              entity_id: input_text.generation_seq
+            data:
+              value: "{{ new_g }}"
+          - variables:
+              seq_readback: "{{ states('input_text.generation_seq') }}"
+          - if:
+              - condition: template
+                value_template: "{{ (seq_readback | string | trim) != (new_g | string) }}"
+            then:
+              - variables:
+                  reg_resp_seqrb: "{{ {'status': 'seq', 'w': writer_in | default('', true) | string, 'k': key_in | default('', true) | string} }}"
+              - stop: "seq read-back failed"
+                response_variable: reg_resp_seqrb
+          - action: input_text.set_value
+            target:
+              entity_id: input_text.generation_highwater
+            data:
+              value: "{{ new_hw }}"
+          - variables:
+              hw_readback: "{{ states('input_text.generation_highwater') }}"
+          - if:
+              - condition: template
+                value_template: "{{ hw_readback != new_hw }}"
+            then:
+              - variables:
+                  reg_resp_hwrb: "{{ {'status': 'highwater', 'w': writer_in | default('', true) | string, 'k': key_in | default('', true) | string} }}"
+              - stop: "highwater read-back failed"
+                response_variable: reg_resp_hwrb
+          - variables:
+              intent_payload: >-
+                {% set ev = {} %}
+                {% if exp_t != '~' %}{% set ev = dict(ev, t=exp_t | float if exp_t is number else exp_t) %}{% endif %}
+                {% if exp_l != '~' %}{% set ev = dict(ev, l=exp_l | float if exp_l is number else exp_l) %}{% endif %}
+                {% if exp_h != '~' %}{% set ev = dict(ev, h=exp_h | float if exp_h is number else exp_h) %}{% endif %}
+                {% if exp_m != '~' %}{% set ev = dict(ev, m=exp_m | string) %}{% endif %}
+                {{ {'w': writer_in, 'c': class_in, 'e': ev, 'k': key_in, 'r': mint_epoch, 'g': new_g, 'x': mint_epoch + 60} | tojson }}
+          - if:
+              - condition: template
+                value_template: "{{ intent_payload | length > 200 }}"
+            then:
+              - variables:
+                  reg_resp_big: "{{ {'status': 'intent', 'w': writer_in | default('', true) | string, 'k': key_in | default('', true) | string} }}"
+              - stop: "intent oversize rejected"
+                response_variable: reg_resp_big
+          - action: input_text.set_value
+            target:
+              entity_id: "{{ 'input_text.intent_slot_' ~ fill_idx }}"
+            data:
+              value: "{{ intent_payload }}"
+          - variables:
+              fill_readback: "{{ states('input_text.intent_slot_' ~ fill_idx) }}"
+          - if:
+              - condition: template
+                value_template: "{{ fill_readback != intent_payload }}"
+            then:
+              - if:
+                  - condition: template
+                    value_template: "{{ states('input_text.intent_slot_' ~ fill_idx) == intent_payload }}"
+                then:
+                  - action: input_text.set_value
+                    target:
+                      entity_id: "{{ 'input_text.intent_slot_' ~ fill_idx }}"
+                    data:
+                      value: ""
+              - variables:
+                  reg_resp_fillrb: "{{ {'status': 'register', 'w': writer_in | default('', true) | string, 'k': key_in | default('', true) | string} }}"
+              - stop: "register read-back failed"
+                response_variable: reg_resp_fillrb
+          - variables:
+              reg_resp_ok: "{{ {'status': 'register', 'w': writer_in | default('', true) | string, 'k': key_in | default('', true) | string, 'g': new_g, 'r_reg': mint_epoch} }}"
+          - stop: "register ok"
+            response_variable: reg_resp_ok
+      - variables:
+          unknown_resp: "{{ {'status': 'unknown', 'w': writer_in | default('', true) | string, 'k': key_in | default('', true) | string} }}"
+      - stop: "unknown mode"
+        response_variable: unknown_resp

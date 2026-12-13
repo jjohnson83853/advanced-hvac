@@ -1,0 +1,13 @@
+{
+ "i": "Dispatching CriticGuardBlueprintR20",
+ "context": "Mode: specification, pass: repair-round-5. Candidate manual-climate-override-blueprint-r20 revision r20. SpecDD gate: C1 closure (T10 RED/GREEN phasing in projection + evidence routing + release order), preamble LOW, symmetry/ownership preserved. Read .omp/artifacts/manual-climate-override-blueprint-r15-spec-r20.md (sha256 4fba410eb3a9995aa836d8f2eef67a360d1da76ca487c5024cc9a6e1a27b9673) and .scratch/manual-climate-override/issues/02-blueprint-implementation.md. Verdict PASS or REVISE at top.\n\n```review-read-set\n{\"paths\": [\".omp/artifacts/manual-climate-override-blueprint-r15-spec-r20.md\", \".scratch/manual-climate-override/issues/02-blueprint-implementation.md\"]}\n```",
+ "tasks": [
+  {
+   "i": "Review r20 CriticGuardBlueprintR20",
+   "name": "CriticGuardBlueprintR20",
+   "agent": "critic",
+   "task": "Mode: specification, pass: repair-round-5. Candidate manual-climate-override-blueprint-r20 revision r20. SpecDD gate: C1 closure (T10 RED/GREEN phasing in projection + evidence routing + release order), preamble LOW, symmetry/ownership preserved. Read .omp/artifacts/manual-climate-override-blueprint-r15-spec-r20.md (sha256 4fba410eb3a9995aa836d8f2eef67a360d1da76ca487c5024cc9a6e1a27b9673) and .scratch/manual-climate-override/issues/02-blueprint-implementation.md. Verdict PASS or REVISE at top.\n\n```review-read-set\n{\"paths\": [\".omp/artifacts/manual-climate-override-blueprint-r15-spec-r20.md\", \".scratch/manual-climate-override/issues/02-blueprint-implementation.md\"]}\n```",
+   "solutionSpace": "independent specification review; findings only"
+  }
+ ]
+}

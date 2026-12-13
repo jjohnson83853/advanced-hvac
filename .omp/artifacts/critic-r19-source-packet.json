@@ -1,0 +1,53 @@
+{
+ "role": "critic",
+ "reviewerId": "critic-guard-blueprint-r19",
+ "candidateId": "manual-climate-override-blueprint-r19",
+ "revision": "r19",
+ "authorIds": [
+  "planner:GuardSpecImpl15R19"
+ ],
+ "inputs": [
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/manual-climate-override-blueprint-r15-spec-r19.md",
+   "sha256": "8bfe4864cd7e16d0e417bd391085f387022afbf4970094226388a4f6f289b25c"
+  },
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.scratch/manual-climate-override/issues/02-blueprint-implementation.md",
+   "sha256": "1399333fc56e36aab8d51290541ea0260ad9dbef5e11aed1236b1209e72a5956"
+  }
+ ],
+ "dispatches": [
+  {
+   "name": "CodeReviewGuardBlueprintR19",
+   "agent": "code-reviewer",
+   "reviewerId": "codereviewer-guard-blueprint-r19",
+   "targetCandidateId": "manual-climate-override-blueprint-r19",
+   "targetRevision": "r19",
+   "taskSha256": "e7f6f9a61b29958f9c469c2d7be84e0c3dc6d6f3ea391d2685eb07b99a6fa94f",
+   "instructionsSha256": "e7f6f9a61b29958f9c469c2d7be84e0c3dc6d6f3ea391d2685eb07b99a6fa94f",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-blueprint-r15-spec-r19.md",
+     ".scratch/manual-climate-override/issues/02-blueprint-implementation.md"
+    ]
+   }
+  },
+  {
+   "name": "CriticGuardBlueprintR19",
+   "agent": "critic",
+   "reviewerId": "critic-guard-blueprint-r19",
+   "targetCandidateId": "manual-climate-override-blueprint-r19",
+   "targetRevision": "r19",
+   "taskSha256": "b6a6129379de883adb4b3d60906f1cfd91bf10b1fa1e852113cc881006c57c5a",
+   "instructionsSha256": "b6a6129379de883adb4b3d60906f1cfd91bf10b1fa1e852113cc881006c57c5a",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-blueprint-r15-spec-r19.md",
+     ".scratch/manual-climate-override/issues/02-blueprint-implementation.md"
+    ]
+   }
+  }
+ ],
+ "invocationId": "475c5dca-7cff-4687-a6b6-0442938da54f",
+ "output": "### Verdict\nREVISE\n\nSpec ID: manual-climate-override-blueprint-r19\nRevision: r19\nFindings by ID: C1\n\n**C1 \u2014 MAJOR: T10's mandatory RED precedes its permitted execution.**\nSource: candidate lines 198, 201, 214, 341. T10 is blocked by completed T9, but must author and execute permanent tests against the placeholder before T9's deliverable lands. T9 cannot author those tests, and the release sequence explicitly runs T9 first. Following the dependency graph therefore makes the required RED evidence unobtainable without bypassing dependencies or retrospectively altering delivered production files.\n\n**Amendment:** Authorize T10's test-authoring/RED phase before T9 implementation and its GREEN phase after T9; reconcile the task projection, evidence routing and release ordering. Preserve the same regression tests and acceptance contracts. Confidence: high.\n\nThis is an adjacent task-ordering defect related to CR-H4, not reopening its repaired T9 completion gate.\n\n**Verified closures:** CR-G2-R1 closed (demand fan default vs safety no-default treated-active consistent AD-46/AC6/AC22). CR-G1-R1 closed (selector registry wording matches Core inspection; no script selector). Ticket correspondence and AC/task ownership symmetric.\n"
+}

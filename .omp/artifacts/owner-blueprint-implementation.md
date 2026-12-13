@@ -1,0 +1,1 @@
+Owner directive (2026-12-13 chat): "Go ahead — implement the blueprint YAML in this repo". Ticket: .scratch/manual-climate-override/issues/02-blueprint-implementation.md (AC-impl-1..5), anchored to approved r14 design docs/manual-climate-override-guard-design.md.

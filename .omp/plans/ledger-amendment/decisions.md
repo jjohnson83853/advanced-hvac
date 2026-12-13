@@ -1,0 +1,1 @@
+[AUTO-DECISION]: ledger_amended feature=manual-climate-override tasks=T9 superseded=none decision=ledger-amendment:T9 source=src-owner-blueprint-impl-20261213 txnId=5849e404-9f90-4a18-8470-0f3d8d8dd778 recordedAt=2026-12-13T20:15:41Z

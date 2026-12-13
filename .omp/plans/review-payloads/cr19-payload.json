@@ -1,0 +1,13 @@
+{
+ "i": "Dispatching CodeReviewGuardBlueprintR19",
+ "context": "Mode: specification, pass: repair-round-4. Candidate manual-climate-override-blueprint-r19 revision r19 repairs CR-G2-R1 (demand/safety default sets split; fan safety without literal = treated active) and CR-G1-R1 (registers-no-script-type wording). Verify dispositions and review independently vs ticket 02 + r14 design. Read .omp/artifacts/manual-climate-override-blueprint-r15-spec-r19.md (sha256 8bfe4864cd7e16d0e417bd391085f387022afbf4970094226388a4f6f289b25c) and .scratch/manual-climate-override/issues/02-blueprint-implementation.md. Verdict PASS or REQUEST CHANGES at top.\n\n```review-read-set\n{\"paths\": [\".omp/artifacts/manual-climate-override-blueprint-r15-spec-r19.md\", \".scratch/manual-climate-override/issues/02-blueprint-implementation.md\"]}\n```",
+ "tasks": [
+  {
+   "i": "Review r19 CodeReviewGuardBlueprintR19",
+   "name": "CodeReviewGuardBlueprintR19",
+   "agent": "code-reviewer",
+   "task": "Mode: specification, pass: repair-round-4. Candidate manual-climate-override-blueprint-r19 revision r19 repairs CR-G2-R1 (demand/safety default sets split; fan safety without literal = treated active) and CR-G1-R1 (registers-no-script-type wording). Verify dispositions and review independently vs ticket 02 + r14 design. Read .omp/artifacts/manual-climate-override-blueprint-r15-spec-r19.md (sha256 8bfe4864cd7e16d0e417bd391085f387022afbf4970094226388a4f6f289b25c) and .scratch/manual-climate-override/issues/02-blueprint-implementation.md. Verdict PASS or REQUEST CHANGES at top.\n\n```review-read-set\n{\"paths\": [\".omp/artifacts/manual-climate-override-blueprint-r15-spec-r19.md\", \".scratch/manual-climate-override/issues/02-blueprint-implementation.md\"]}\n```",
+   "solutionSpace": "independent specification review; findings only"
+  }
+ ]
+}

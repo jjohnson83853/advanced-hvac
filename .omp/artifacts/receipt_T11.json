@@ -1,0 +1,30 @@
+{
+  "taskId": "T11",
+  "feature": "manual-climate-override",
+  "spec": ".omp/artifacts/manual-climate-override-blueprint-r15-spec-r20.md",
+  "specSha256": "4fba410eb3a9995aa836d8f2eef67a360d1da76ca487c5024cc9a6e1a27b9673",
+  "acceptance": "AC20 (README provisioning section; T11 share)",
+  "filesWritten": [
+    "README.md",
+    ".omp/artifacts/receipt_T11.json"
+  ],
+  "readmeContains": [
+    "Provisioning recipe: merge examples/provisioning.yaml (or UI equivalents with same names/types/initials), per-instance named helper set, 8 intent slots, input_text min0/max255 helpers, hold_until/last_edit input_datetime, derived hold_active template sensor (not input_boolean), queued register script max 8, verification steps (entities exist, initial values, probe call)",
+    "Instance contract table: all 35 blueprint inputs with meaning/default, incl. climate, recalc_action/register_script entity selectors filtered to script domain, demand/safety/occupancy/recirc object inputs with AD-46 split defaults, hold_minutes default 120, settle_seconds default 10 range 5-120",
+    "Usage: writer sequence register->hold-active explicit-off check->climate write->confirm capturing response_variable (g, r_reg); mirror R sole correlation authority recorded before recalc calls; release via release_request; hold visibility via hold_active/hold_until/guard_mirror; recirc module enable/entries/targets",
+    "Testing: .venv/bin/python -m pytest tests/test_manual_climate_override_guard.py -q on pin homeassistant 2026.12.0.dev0, .venv recipe, Core root read-only/environment-specific per W05 with doctor T0 check, RED baseline 17 failed and GREEN 17/17 from receipt_T10",
+    "Limitations (AD-47 plainly): HA context attribution limits, ambiguous changes arm hold per user decision, no live-instance verification of owner integrations (wall thermostat/UI paths untested on real hardware, generic climate tests only), persistence (mirror-first, hold survives restart until deadline), setpoint-agnostic degF/degC note"
+  ],
+  "crossCheck": {
+    "method": "Regex-extract top-level keys under blueprint.input: in blueprints/automation/manual-climate-override-guard.yaml (35 inputs; YAML safe_load unusable due to !input tags), assert each backticked name appears in README.md; assert each provisioning entity id from examples/provisioning.yaml (input_datetime/input_text/input_boolean keys, sensor.hold_active, script.register) appears in README.md; verify spec sha256",
+    "command": ".venv/bin/python - <<'PY' ... (regex extraction of blueprint input keys + yaml provisioning ids vs README.md) ... PY",
+    "result": "inputs 35 missing [] ; prov ids 22 missing [] ; register mode/max queued 8 ; spec sha256 4fba410eb3a9995aa836d8f2eef67a360d1da76ca487c5024cc9a6e1a27b9673",
+    "exitCode": 0
+  },
+  "preservation": "Existing README content/structure retained verbatim; manual-climate-override-guard section appended after it. No other files written.",
+  "blockers": [],
+  "notes": [
+    "Frontend import/object-editor UX labelled unverified; no live or physical proof claimed.",
+    "Term guard_register from ledger validation anchors is not used as an entity name: provisioned script is script.register per examples/provisioning.yaml."
+  ]
+}

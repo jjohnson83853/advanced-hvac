@@ -1,0 +1,13 @@
+{
+ "i": "Dispatching CodeReviewGuardBlueprintR17",
+ "context": "Mode: specification, pass: repair-round-2. Candidate manual-climate-override-blueprint-r17 revision r17 repairs CR round-2 findings CR-F1..F7 on r16 (F1 per-entry object-selector AD-46 rewrite removing self-authorized narrowing; F2 mirror K consumed marker + AC19 S8; F3-F7 oracle/ordering/traceability/authority fixes). Verify dispositions and review independently vs ticket 02 AC-impl-1..5 and preserved r14 design. Read .omp/artifacts/manual-climate-override-blueprint-r15-spec-r17.md (sha256 bff5e7376fcff480e66abb17f6e6ed5e6c3d36fd60ca714220218e1aec7acea4) and .scratch/manual-climate-override/issues/02-blueprint-implementation.md. Verdict PASS or REQUEST CHANGES at top.\n\n```review-read-set\n{\"paths\": [\".omp/artifacts/manual-climate-override-blueprint-r15-spec-r17.md\", \".scratch/manual-climate-override/issues/02-blueprint-implementation.md\"]}\n```",
+ "tasks": [
+  {
+   "i": "Review r17 CodeReviewGuardBlueprintR17",
+   "name": "CodeReviewGuardBlueprintR17",
+   "agent": "code-reviewer",
+   "task": "Mode: specification, pass: repair-round-2. Candidate manual-climate-override-blueprint-r17 revision r17 repairs CR round-2 findings CR-F1..F7 on r16 (F1 per-entry object-selector AD-46 rewrite removing self-authorized narrowing; F2 mirror K consumed marker + AC19 S8; F3-F7 oracle/ordering/traceability/authority fixes). Verify dispositions and review independently vs ticket 02 AC-impl-1..5 and preserved r14 design. Read .omp/artifacts/manual-climate-override-blueprint-r15-spec-r17.md (sha256 bff5e7376fcff480e66abb17f6e6ed5e6c3d36fd60ca714220218e1aec7acea4) and .scratch/manual-climate-override/issues/02-blueprint-implementation.md. Verdict PASS or REQUEST CHANGES at top.\n\n```review-read-set\n{\"paths\": [\".omp/artifacts/manual-climate-override-blueprint-r15-spec-r17.md\", \".scratch/manual-climate-override/issues/02-blueprint-implementation.md\"]}\n```",
+   "solutionSpace": "independent specification review; findings only"
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+{
+ "role": "code-reviewer",
+ "reviewerId": "codereviewer-guard-blueprint-r18",
+ "candidateId": "manual-climate-override-blueprint-r18",
+ "revision": "r18",
+ "authorIds": [
+  "planner:GuardSpecImpl15R18"
+ ],
+ "inputs": [
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/manual-climate-override-blueprint-r15-spec-r18.md",
+   "sha256": "ca99543e7b806c20ee97a5b863ceb99260b77f494e0fd9bdda72f57b44182b76"
+  },
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.scratch/manual-climate-override/issues/02-blueprint-implementation.md",
+   "sha256": "1399333fc56e36aab8d51290541ea0260ad9dbef5e11aed1236b1209e72a5956"
+  }
+ ],
+ "dispatches": [
+  {
+   "name": "CodeReviewGuardBlueprintR18",
+   "agent": "code-reviewer",
+   "reviewerId": "codereviewer-guard-blueprint-r18",
+   "targetCandidateId": "manual-climate-override-blueprint-r18",
+   "targetRevision": "r18",
+   "taskSha256": "f738775c1312ee5dffc51d3c8599e9a4864903f0c6209d0cf06d333886f2ca55",
+   "instructionsSha256": "f738775c1312ee5dffc51d3c8599e9a4864903f0c6209d0cf06d333886f2ca55",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-blueprint-r15-spec-r18.md",
+     ".scratch/manual-climate-override/issues/02-blueprint-implementation.md"
+    ]
+   }
+  },
+  {
+   "name": "CriticGuardBlueprintR18",
+   "agent": "critic",
+   "reviewerId": "critic-guard-blueprint-r18",
+   "targetCandidateId": "manual-climate-override-blueprint-r18",
+   "targetRevision": "r18",
+   "taskSha256": "ee2b4730cafdccffbf46886dc3b6f08aefc3a4b34da2f9fbbb2c605ae4db34a8",
+   "instructionsSha256": "ee2b4730cafdccffbf46886dc3b6f08aefc3a4b34da2f9fbbb2c605ae4db34a8",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-blueprint-r15-spec-r18.md",
+     ".scratch/manual-climate-override/issues/02-blueprint-implementation.md"
+    ]
+   }
+  }
+ ],
+ "invocationId": "9db5accc-677f-40c4-a8f9-574c456fa88c",
+ "output": "## Code Review Summary\n\nVerdict at top per dispatch: **REQUEST CHANGES**.\n\n**Mode:** specification, repair-round-3. **Candidate:** r18. Read: r18 artifact, ticket 02, r14 design docs/manual-climate-override-guard-design.md, r18 delta, pinned Core source.\n\n### Issues\n\n**[HIGH][contract] AD-46 still grants `fan` a safety default \u2014 CR-G2 only partially closed**\nFile: spec-r18:182 (claims also :236, :348)\nID: CR-G2-R1 (reopens CR-G2)\nConfidence: HIGH\nIssue: r14 design defaults safety only binary_sensor/switch, and any other domain without active_state is a probe config error treated active. AD-46 instead states binary_sensor/switch/fan -> on (demand on_state=on, safety active_state=on), so a fan safety entry is default-mapped and a fan reporting off becomes known-inactive \u2014 permitting safety-clear where r14 mandates treated-active. AC6 still says \"binary/switch defaults\", AC22 contains no fan-safety oracle.\nFix: split the sets \u2014 demand: binary_sensor/switch/fan \u2192 on_state=on; safety: binary_sensor/switch \u2192 active_state=on, any other safety domain (incl. fan) without explicit literal = probe config error + treated active. Update status/critic wording and delta disposition to match.\n\n**[LOW][evidence-accuracy] AD-48 registry claim is factually wrong (operative conclusion still true)**\nFile: spec:186 (also :348, :365)\nID: CR-G1-R1\nConfidence: HIGH\nIssue: \"pinned Core registers entity/object/action selector types only\" is false: helpers/selector.py registers 46 types. The load-bearing claim \u2014 no script type exists, validate_selector raises \u2014 is true.\nFix: replace with \"registers no `script` selector type\" (drop \"only\").\n\n### Disposition verification\n- CR-G1: closed. No script selector registered; entity selector + {domain: script} filter verified on pin.\n- CR-G2: partially closed. input_boolean removal correct; r14 default-set restoration incomplete per CR-G2-R1.\n\n### Recommendation\nREQUEST CHANGES\n"
+}

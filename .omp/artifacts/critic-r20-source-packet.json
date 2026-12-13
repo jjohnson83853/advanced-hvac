@@ -1,0 +1,53 @@
+{
+ "role": "critic",
+ "reviewerId": "critic-guard-blueprint-r20",
+ "candidateId": "manual-climate-override-blueprint-r20",
+ "revision": "r20",
+ "authorIds": [
+  "planner:GuardSpecImpl15R20"
+ ],
+ "inputs": [
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/manual-climate-override-blueprint-r15-spec-r20.md",
+   "sha256": "4fba410eb3a9995aa836d8f2eef67a360d1da76ca487c5024cc9a6e1a27b9673"
+  },
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.scratch/manual-climate-override/issues/02-blueprint-implementation.md",
+   "sha256": "1399333fc56e36aab8d51290541ea0260ad9dbef5e11aed1236b1209e72a5956"
+  }
+ ],
+ "dispatches": [
+  {
+   "name": "CodeReviewGuardBlueprintR20",
+   "agent": "code-reviewer",
+   "reviewerId": "codereviewer-guard-blueprint-r20",
+   "targetCandidateId": "manual-climate-override-blueprint-r20",
+   "targetRevision": "r20",
+   "taskSha256": "6ee05bdc146048c3a9be46edc370f7f4550e23b731f022ca36eca9b2d09f8286",
+   "instructionsSha256": "6ee05bdc146048c3a9be46edc370f7f4550e23b731f022ca36eca9b2d09f8286",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-blueprint-r15-spec-r20.md",
+     ".scratch/manual-climate-override/issues/02-blueprint-implementation.md"
+    ]
+   }
+  },
+  {
+   "name": "CriticGuardBlueprintR20",
+   "agent": "critic",
+   "reviewerId": "critic-guard-blueprint-r20",
+   "targetCandidateId": "manual-climate-override-blueprint-r20",
+   "targetRevision": "r20",
+   "taskSha256": "a1b58cbb0d83fb4742830906e34037c5efd250576032acfadcfd141da67c30b7",
+   "instructionsSha256": "a1b58cbb0d83fb4742830906e34037c5efd250576032acfadcfd141da67c30b7",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-blueprint-r15-spec-r20.md",
+     ".scratch/manual-climate-override/issues/02-blueprint-implementation.md"
+    ]
+   }
+  }
+ ],
+ "invocationId": "815187f7-758b-42fd-bb9c-187d88aa790f",
+ "output": "### Verdict\nPASS\n\nSpec ID: manual-climate-override-blueprint-r20\nRevision: r20\nFindings by ID: none\n\n**Verified closures**\n- **C1-T10-RED-ordering:** candidate lines 198\u2013201, 213\u2013215 and 341 consistently permit T10 RED before T9, require GREEN after T9, and reserve AC18/AC19/AC21/AC22 completion evidence for GREEN. Projection `T10.blockedBy=[]` permits the RED start without introducing a dependency cycle. Collection/harness errors explicitly do not qualify as RED.\n- **CR-G2-R1-H1-stale-ledger-preamble:** line 194 correctly separates r18's input_boolean removal from r19's demand/safety-default split.\n- Acceptance ownership remains symmetric: AC18/19/21/22\u2192T10; AC20\u2192T9/T11. T9 retains independent loader-inspection evidence.\n\n**Coverage:** repair dispositions in r20 delta-complete, candidate task/projection, status, release and risk-matrix clauses, ticket 02, bound CodeReviewer observation. Placeholder blueprint/provisioning files and README harness recipe inspected: RED-first execution has a concrete preimplementation baseline.\n\n**Limits:** repair-scope technical verdict, not fresh certification of all historical design closures. No commands, tests or runtime probes run; GREEN feasibility and observability remain implementation obligations.\n"
+}

@@ -1,0 +1,1021 @@
+blueprint:
+  name: "Manual climate override guard"
+  description: >-
+    Cooperative bolt-on guard for exactly one climate entity. Arms a hold on
+    unattributed manual setpoint/mode edits, stands down only on corroborated
+    registered policy/safety writes, defers discharge while safety is active or
+    unknown, and requests a fresh policy recalculation on release (expiry,
+    manual, vacancy, startup). It never issues climate setpoint writes itself.
+    Helpers and the register script are provisioned separately (see
+    examples/provisioning.yaml); this blueprint creates no helpers.
+  domain: automation
+  author: advanced-hvac
+  input:
+    climate:
+      name: Climate entity
+      description: The single climate entity this guard instance protects.
+      selector:
+        entity:
+          filter:
+            domain: climate
+    recalc_action:
+      name: Recalculation action script
+      description: Policy recalculation script called on each release discharge.
+      selector:
+        entity:
+          filter:
+            domain: script
+    register_script:
+      name: Register script
+      description: Slot register script (register/confirm/ack/probe modes).
+      selector:
+        entity:
+          filter:
+            domain: script
+    hold_until:
+      name: Hold-until helper
+      selector:
+        entity:
+          filter:
+            domain: input_datetime
+    last_edit:
+      name: Last-edit helper
+      selector:
+        entity:
+          filter:
+            domain: input_datetime
+    attribution:
+      name: Attribution helper
+      selector:
+        entity:
+          filter:
+            domain: input_text
+    guard_state:
+      name: Guard-state helper
+      selector:
+        entity:
+          filter:
+            domain: input_text
+    guard_mirror:
+      name: Guard mirror helper
+      selector:
+        entity:
+          filter:
+            domain: input_text
+    hold_active:
+      name: Hold-active template sensor
+      selector:
+        entity:
+          filter:
+            domain: sensor
+    release_request:
+      name: Release-request helper
+      selector:
+        entity:
+          filter:
+            domain: input_boolean
+    recalc_result:
+      name: Recalc-result helper
+      selector:
+        entity:
+          filter:
+            domain: input_text
+    probe:
+      name: Probe helper
+      selector:
+        entity:
+          filter:
+            domain: input_text
+    snapshot:
+      name: Commanded-snapshot helper
+      selector:
+        entity:
+          filter:
+            domain: input_text
+    generation_seq:
+      name: Generation-seq helper
+      selector:
+        entity:
+          filter:
+            domain: input_text
+    generation_highwater:
+      name: Generation-highwater helper
+      selector:
+        entity:
+          filter:
+            domain: input_text
+    recirc_last_request:
+      name: Recirculation last-request helper
+      selector:
+        entity:
+          filter:
+            domain: input_text
+    intent_slot_1:
+      name: Intent slot 1 helper
+      selector:
+        entity:
+          filter:
+            domain: input_text
+    intent_slot_2:
+      name: Intent slot 2 helper
+      selector:
+        entity:
+          filter:
+            domain: input_text
+    intent_slot_3:
+      name: Intent slot 3 helper
+      selector:
+        entity:
+          filter:
+            domain: input_text
+    intent_slot_4:
+      name: Intent slot 4 helper
+      selector:
+        entity:
+          filter:
+            domain: input_text
+    intent_slot_5:
+      name: Intent slot 5 helper
+      selector:
+        entity:
+          filter:
+            domain: input_text
+    intent_slot_6:
+      name: Intent slot 6 helper
+      selector:
+        entity:
+          filter:
+            domain: input_text
+    intent_slot_7:
+      name: Intent slot 7 helper
+      selector:
+        entity:
+          filter:
+            domain: input_text
+    intent_slot_8:
+      name: Intent slot 8 helper
+      selector:
+        entity:
+          filter:
+            domain: input_text
+    demand_entries:
+      name: Demand entries
+      description: "List of {entity, on_state?} mappings; defaults: binary_sensor/switch/fan -> on."
+      default: []
+      selector:
+        object:
+    safety_entries:
+      name: Safety entries
+      description: "List of {entity, active_state?} mappings in priority order; defaults: binary_sensor/switch -> on only."
+      default: []
+      selector:
+        object:
+    occupancy_entry:
+      name: Occupancy entry
+      description: "Single {entity, on_state?, off_state?} mapping; empty = never configured."
+      default: {}
+      selector:
+        object:
+    recirc_targets:
+      name: Recirculation targets
+      description: "List of {entity, action, request_parameter, static_parameters?, fan_only_safe?} mappings."
+      default: []
+      selector:
+        object:
+    hold_minutes:
+      name: Hold minutes
+      default: 120
+      selector:
+        number:
+          min: 1
+          max: 10080
+          mode: box
+          unit_of_measurement: min
+    settle_seconds:
+      name: Settle seconds
+      default: 10
+      selector:
+        number:
+          min: 5
+          max: 120
+          mode: box
+          unit_of_measurement: s
+    recalc_timeout_seconds:
+      name: Recalc timeout seconds
+      default: 30
+      selector:
+        number:
+          min: 10
+          max: 300
+          mode: box
+          unit_of_measurement: s
+    recalc_retry_seconds:
+      name: Recalc retry seconds
+      default: 60
+      selector:
+        number:
+          min: 10
+          max: 3600
+          mode: box
+          unit_of_measurement: s
+    recirc_enabled:
+      name: Recirculation enabled
+      default: false
+      selector:
+        boolean:
+    debounce_seconds:
+      name: Debounce seconds
+      default: 60
+      selector:
+        number:
+          min: 0
+          max: 3600
+          mode: box
+          unit_of_measurement: s
+    recirc_on_minutes:
+      name: Recirculation on-minutes
+      default: 60
+      selector:
+        number:
+          min: 1
+          max: 1440
+          mode: box
+          unit_of_measurement: min
+alias: "Manual climate override guard"
+mode: queued
+max: 50
+trigger:
+  - platform: homeassistant
+    event: start
+  - platform: time_pattern
+    minutes: "/1"
+  - platform: state
+    entity_id: !input climate
+  - platform: state
+    entity_id: !input climate
+    attribute: temperature
+  - platform: state
+    entity_id: !input climate
+    attribute: target_temp_low
+  - platform: state
+    entity_id: !input climate
+    attribute: target_temp_high
+  - platform: state
+    entity_id:
+      - !input intent_slot_1
+      - !input intent_slot_2
+      - !input intent_slot_3
+      - !input intent_slot_4
+      - !input intent_slot_5
+      - !input intent_slot_6
+      - !input intent_slot_7
+      - !input intent_slot_8
+  - platform: state
+    entity_id: !input release_request
+    from: "off"
+    to: "on"
+  - platform: state
+    entity_id: !input recalc_result
+action:
+  - variables:
+      climate_entity: !input climate
+      recalc_entity: !input recalc_action
+      register_entity: !input register_script
+      hold_until_entity: !input hold_until
+      last_edit_entity: !input last_edit
+      attribution_entity: !input attribution
+      guard_state_entity: !input guard_state
+      guard_mirror_entity: !input guard_mirror
+      release_entity: !input release_request
+      recalc_result_entity: !input recalc_result
+      probe_entity: !input probe
+      snapshot_entity: !input snapshot
+      recirc_last_entity: !input recirc_last_request
+      slot_entities:
+        - !input intent_slot_1
+        - !input intent_slot_2
+        - !input intent_slot_3
+        - !input intent_slot_4
+        - !input intent_slot_5
+        - !input intent_slot_6
+        - !input intent_slot_7
+        - !input intent_slot_8
+      demand_entries_in: !input demand_entries
+      safety_entries_in: !input safety_entries
+      occupancy_entry_in: !input occupancy_entry
+      recirc_targets_in: !input recirc_targets
+      hold_minutes_in: !input hold_minutes
+      settle_seconds_in: !input settle_seconds
+      timeout_seconds_in: !input recalc_timeout_seconds
+      retry_seconds_in: !input recalc_retry_seconds
+      recirc_enabled_in: !input recirc_enabled
+      debounce_seconds_in: !input debounce_seconds
+      recirc_on_minutes_in: !input recirc_on_minutes
+      now_epoch: "{{ now().timestamp() | int }}"
+      is_startup: "{{ trigger.platform == 'homeassistant' if trigger is defined else false }}"
+      cur_t: >-
+        {% set v = state_attr(climate_entity, 'temperature') %}{% if v is number %}{{ (v | int | string) if v == (v | int) else (v | string) }}{% else %}~{% endif %}
+      cur_l: >-
+        {% set v = state_attr(climate_entity, 'target_temp_low') %}{% if v is number %}{{ (v | int | string) if v == (v | int) else (v | string) }}{% else %}~{% endif %}
+      cur_h: >-
+        {% set v = state_attr(climate_entity, 'target_temp_high') %}{% if v is number %}{{ (v | int | string) if v == (v | int) else (v | string) }}{% else %}~{% endif %}
+      cur_m: >-
+        {% set s = states(climate_entity) %}{{ s | string if s is string and s not in ['unknown', 'unavailable', 'none', ''] and (s is match('^[a-z_]+$')) else '~' }}
+      mirror_raw: "{{ states(guard_mirror_entity) }}"
+      guard_state_raw: "{{ states(guard_state_entity) }}"
+      attribution_raw: "{{ states(attribution_entity) }}"
+      result_raw: "{{ states(recalc_result_entity) }}"
+      snapshot_raw: "{{ states(snapshot_entity) }}"
+      recirc_last_raw: "{{ states(recirc_last_entity) }}"
+      release_on: "{{ is_state(release_entity, 'on') }}"
+      le_helper_epoch: >-
+        {% set s = states(last_edit_entity) %}{% set t = as_timestamp(s, 0) | int %}{{ t if t > 86400 else '~' }}
+      hold_until_epoch: >-
+        {% set s = states(hold_until_entity) %}{% set t = as_timestamp(s, 0) | int %}{{ t if t > 86400 else '~' }}
+  - variables:
+      guard_json_raw: >-
+        {% macro fmt(v) %}{% if v is number %}{{ (v | int | string) if v == (v | int) else (v | string) }}{% elif v is string %}{{ v }}{% else %}~{% endif %}{% endmacro %}
+        {% set R = namespace(
+          B=['~','~','~','~'], V=['~','~','~','~'], A='0000', E=0, D='0000', T='0000', O=0,
+          S='~', LE='~', RB='~', Rcorr='~', Ratt=0, Rinflight='~', Rcount=0, Rreason='init',
+          Cexp='~', Calloff='~', Cended=0, Kmask='00000000', KX='~',
+          reset=false, candidate=false, settle_reset=false, verdict='none',
+          attribution_new='', hold_write='none', hold_deadline=0,
+          last_edit_write=false, last_edit_epoch='~', snapshot_write=false, snapshot_value='',
+          probe_write=false, probe_value='', clear_release=false, clear_result=false,
+          call_recalc=false, corr_id='', corr_reason='', deferred=false,
+          ack_calls=[], recirc_calls=[], recirc_last_write='', log_uncorroborated=false,
+          log_consumed=false, probe_error_safety=false, recirc_disabled_logs=[],
+          mirror='', mirror_overflow=false, consumed_slots=[], protection_ended_now=false,
+          call_data_note='') %}
+        {% set cur = [cur_t | string, cur_l | string, cur_h | string, cur_m | string] %}
+        {% set knames = ['t', 'l', 'h', 'm'] %}
+        {% set raw_m = mirror_raw | string | trim %}
+        {% if raw_m == '' %}
+          {% set R.reset = false %}
+        {% else %}
+          {% set parts = raw_m.split('|') %}
+          {% set parse_ok = parts | length == 14 and parts[0] == 'v3'
+            and parts[1].startswith('B=') and parts[2].startswith('V=')
+            and parts[3].startswith('A=') and parts[4].startswith('E=')
+            and parts[5].startswith('D=') and parts[6].startswith('T=')
+            and parts[7].startswith('O=') and parts[8].startswith('S=')
+            and parts[9].startswith('LE=') and parts[10].startswith('RB=')
+            and parts[11].startswith('R=') and parts[12].startswith('C=')
+            and parts[13].startswith('K=')
+            and (parts[1][2:].split(',') | length) == 4
+            and (parts[2][2:].split(',') | length) == 4
+            and (parts[3][2:] | length) == 4
+            and (parts[5][2:] | length) == 4
+            and (parts[6][2:] | length) == 4
+            and (parts[11][2:].split(',') | length) == 5
+            and (parts[12][2:].split(',') | length) == 3
+            and (parts[13][2:].split(',') | length) == 2
+            and (parts[13][2:].split(',')[0] | length) == 8 %}
+          {% if parse_ok %}
+            {% set R.B = parts[1][2:].split(',') %}
+            {% set R.V = parts[2][2:].split(',') %}
+            {% set R.A = parts[3][2:] %}
+            {% set R.E = parts[4][2:] | int(0) %}
+            {% set R.D = parts[5][2:] %}
+            {% set R.T = parts[6][2:] %}
+            {% set R.O = parts[7][2:] | int(0) %}
+            {% set R.S = parts[8][2:] %}
+            {% set R.LE = parts[9][3:] %}
+            {% set R.RB = parts[10][3:] %}
+            {% set _rp = parts[11][2:].split(',') %}
+            {% set R.Rcorr = _rp[0] %}{% set R.Ratt = _rp[1] | int(0) %}
+            {% set R.Rinflight = _rp[2] %}{% set R.Rcount = _rp[3] | int(0) %}
+            {% set R.Rreason = _rp[4] %}
+            {% set _cp = parts[12][2:].split(',') %}
+            {% set R.Cexp = _cp[0] %}{% set R.Calloff = _cp[1] %}{% set R.Cended = _cp[2] | int(0) %}
+            {% set _kp = parts[13][2:].split(',') %}
+            {% set R.Kmask = _kp[0] %}{% set R.KX = _kp[1] %}
+          {% else %}
+            {% set R.reset = true %}
+            {% set R.LE = le_helper_epoch | string %}
+            {% set R.RB = now_epoch | string %}
+          {% endif %}
+        {% endif %}
+        {% set R.Eold = R.E %}{% set R.Dold = R.D %}{% set R.Aold = R.A %}
+        {% set R.Bold = R.B[:] %}{% set R.Vold = R.V[:] %}
+        {% set R.LEold = R.LE %}
+        {% set R.RBold = R.RB %}
+        {% set RBint = R.RB | int(0) if R.RB != '~' else 0 %}
+        {% set slots = namespace(v=[]) %}
+        {% for i in range(8) %}
+          {% set ent = slot_entities[i] %}
+          {% set sraw = states(ent) | string %}
+          {% set rec = sraw | from_json if sraw is string and sraw.startswith('{') else {} %}
+          {% set has = rec is mapping and ('k' in rec or 'cf' in rec) and 'w' in rec %}
+          {% set cf = has and (rec.get('cf', 0) | int(0)) == 1 %}
+          {% set stamp = (rec.get('rr', rec.get('r', 0)) | int(0)) if has else 0 %}
+          {% set holder = namespace(idx=i + 1, raw=sraw, rec=rec if rec is mapping else {}, has=has, cf=cf, stamp=stamp, blocked=false) %}
+          {% set slots.v = slots.v + [holder] %}
+        {% endfor %}
+        {% set KXint = R.KX | int(0) if R.KX != '~' else -1 %}
+        {% set kmask = R.Kmask %}
+        {% for s in slots.v %}
+          {% set bitpos = s.idx - 1 %}
+          {% if (not s.has) or KXint < 0 or s.stamp > KXint %}
+            {% set kmask = kmask[:bitpos] + '0' + kmask[bitpos + 1:] %}
+          {% endif %}
+        {% endfor %}
+        {% set R.Kmask = kmask %}
+        {% if kmask == '00000000' %}{% set R.KX = '~' %}{% endif %}
+        {% for s in slots.v %}
+          {% if s.has and R.Kmask[s.idx - 1] == '1' %}
+            {% set s.blocked = true %}
+          {% endif %}
+        {% endfor %}
+        {% set occ = namespace(off=false, known=false, ent='', on='on', off_lit='off') %}
+        {% set occ_src = occupancy_entry_in %}
+        {% if occ_src is mapping and occ_src.get('entity') %}
+          {% set oent = occ_src.get('entity') | string %}
+          {% set odom = oent.split('.')[0] if '.' in oent else '' %}
+          {% set occ.ent = oent %}
+          {% set occ.on = occ_src.get('on_state', 'home' if odom == 'person' else 'on') | string %}
+          {% set occ.off_lit = occ_src.get('off_state', 'not_home' if odom == 'person' else 'off') | string %}
+          {% set ost = states(oent) %}
+          {% if ost not in ['unknown', 'unavailable', 'none', ''] %}
+            {% set occ.known = true %}
+            {% if ost == occ.off_lit and ost != occ.on %}{% set occ.off = true %}{% endif %}
+          {% endif %}
+        {% endif %}
+        {% set saf = namespace(clear=true, probe_error=false) %}
+        {% set sentries = safety_entries_in if safety_entries_in is list else ([safety_entries_in] if safety_entries_in is mapping else []) %}
+        {% for e in sentries %}
+          {% if e is mapping and e.get('entity') %}
+            {% set ent = e.get('entity') | string %}
+            {% set dom = ent.split('.')[0] if '.' in ent else '' %}
+            {% set lit = e.get('active_state') | string if 'active_state' in e and e.get('active_state') is not none else ('on' if dom in ['binary_sensor', 'switch'] else none) %}
+            {% set st = states(ent) %}
+            {% if lit is none %}
+              {% set saf.probe_error = true %}{% set saf.clear = false %}
+            {% elif st in ['unknown', 'unavailable', 'none', ''] or st == lit %}
+              {% set saf.clear = false %}
+            {% endif %}
+          {% else %}
+            {% set saf.probe_error = true %}{% set saf.clear = false %}
+          {% endif %}
+        {% endfor %}
+        {% set R.probe_error_safety = saf.probe_error %}
+        {% set dem = namespace(any_on=false, all_off=(sentries | length >= 0), count=0, known_off=true) %}
+        {% set dentries = demand_entries_in if demand_entries_in is list else ([demand_entries_in] if demand_entries_in is mapping else []) %}
+        {% set dem.all_off = dentries | length > 0 %}
+        {% set dem.known_off = dentries | length > 0 %}
+        {% for e in dentries %}
+          {% set dem.count = dem.count + 1 %}
+          {% if e is mapping and e.get('entity') %}
+            {% set ent = e.get('entity') | string %}
+            {% set dom = ent.split('.')[0] if '.' in ent else '' %}
+            {% set lit = e.get('on_state') | string if 'on_state' in e and e.get('on_state') is not none else ('on' if dom in ['binary_sensor', 'switch', 'fan'] else none) %}
+            {% set st = states(ent) %}
+            {% if lit is none or st in ['unknown', 'unavailable', 'none', ''] %}
+              {% set dem.known_off = false %}
+            {% elif st == lit %}
+              {% set dem.any_on = true %}{% set dem.known_off = false %}
+            {% endif %}
+          {% else %}
+            {% set dem.known_off = false %}
+          {% endif %}
+        {% endfor %}
+        {% set baseline_est = (R.B | select('!=', '~') | list | length) > 0 %}
+        {% set reconnect = (R.Aold[3] == '0' and baseline_est and cur_m != '~' and R.Eold == 0 and not R.reset and R.RBold != '~') %}
+        {% set commit_future_old = (hold_until_epoch != '~' and (hold_until_epoch | int) > now_epoch) %}
+        {% set token_old = guard_state_raw | string %}
+        {% set token_protection_old = ('provisional' in token_old) or ('held' in token_old) or ('recalc-pending' in token_old) %}
+        {% set protection_old = R.Eold == 1 or commit_future_old or token_protection_old %}
+        {% set obs = namespace(candidate=false, settle_reset=false, last_edit_epoch=le_helper_epoch | string) %}
+        {% for i in range(4) %}
+          {% set curv = cur[i] %}
+          {% set Bold = R.B[i] %}{% set Vold = R.V[i] %}
+          {% if curv == '~' %}
+            {% set R.A = R.A[:i] + '0' + R.A[i + 1:] %}
+          {% elif Bold == '~' %}
+            {% set R.B = R.B[:i] + [curv] + R.B[i + 1:] %}{% set R.V = R.V[:i] + [curv] + R.V[i + 1:] %}
+            {% set R.A = R.A[:i] + '1' + R.A[i + 1:] %}
+            {% if R.RB == '~' %}{% set R.RB = now_epoch | string %}{% endif %}
+          {% elif reconnect %}
+            {% set R.B = R.B[:i] + [curv] + R.B[i + 1:] %}{% set R.V = R.V[:i] + [curv] + R.V[i + 1:] %}
+            {% set R.A = R.A[:i] + '1' + R.A[i + 1:] %}
+            {% set R.D = R.D[:i] + '0' + R.D[i + 1:] %}
+          {% elif R.Aold[i] == '0' and R.Dold[i] == '1' %}
+            {% set R.V = R.V[:i] + [curv] + R.V[i + 1:] %}
+            {% set R.A = R.A[:i] + '1' + R.A[i + 1:] %}
+            {% set obs.settle_reset = true %}
+            {% if curv != Vold %}{% set obs.candidate = true %}{% endif %}
+            {% set R.D = R.D[:i] + ('1' if curv != Bold else '0') + R.D[i + 1:] %}
+          {% elif R.Aold[i] == '0' %}
+            {% set R.V = R.V[:i] + [curv] + R.V[i + 1:] %}
+            {% set R.A = R.A[:i] + '1' + R.A[i + 1:] %}
+            {% if curv != Vold %}
+              {% set obs.candidate = true %}{% set obs.settle_reset = true %}
+              {% set R.D = R.D[:i] + ('1' if curv != Bold else '0') + R.D[i + 1:] %}
+            {% endif %}
+          {% else %}
+            {% if curv != Vold %}
+              {% set obs.candidate = true %}{% set obs.settle_reset = true %}
+              {% set R.V = R.V[:i] + [curv] + R.V[i + 1:] %}
+              {% set R.D = R.D[:i] + ('1' if curv != Bold else '0') + R.D[i + 1:] %}
+            {% endif %}
+          {% endif %}
+          {% if curv != '~' and R.B[i] != '~' and curv != R.B[i] and R.D[i] == '1' %}
+            {% set expected_vals = namespace(v=[]) %}
+            {% for s in slots.v %}
+              {% if s.has and not s.cf %}
+                {% set ev = s.rec.get('e', {}) %}
+                {% if ev is mapping and knames[i] in ev %}{% set expected_vals.v = expected_vals.v + [fmt(ev[knames[i]])] %}{% endif %}
+              {% endif %}
+            {% endfor %}
+            {% if curv not in expected_vals.v and curv != R.B[i] %}
+              {% set R.T = R.T[:i] + '1' + R.T[i + 1:] %}
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+        {% if obs.candidate %}
+          {% set obs.last_edit_epoch = now_epoch | string %}
+          {% set R.LE = now_epoch | string %}
+        {% endif %}
+        {% if obs.candidate or (R.Eold == 1 and R.D != '0000') %}
+          {% set R.E = 1 %}
+        {% elif R.D != '0000' %}
+          {% set R.E = 1 %}
+        {% endif %}
+        {% if R.E == 1 and (obs.candidate or obs.settle_reset) %}
+          {% set R.S = (now_epoch + (settle_seconds_in | int)) | string %}
+        {% elif R.E == 1 and R.S == '~' %}
+          {% set R.S = (now_epoch + (settle_seconds_in | int)) | string %}
+        {% endif %}
+        {% set cancel_occ = false %}
+        {% if occ.off %}
+          {% if protection_old or R.E == 1 %}
+            {% set cancel_occ = true %}
+          {% endif %}
+          {% set R.E = 0 %}{% set R.D = '0000' %}{% set R.T = '0000' %}{% set R.O = 0 %}{% set R.S = '~' %}
+          {% for i in range(4) %}
+            {% if cur[i] != '~' %}{% set R.B = R.B[:i] + [cur[i]] + R.B[i + 1:] %}{% set R.V = R.V[:i] + [cur[i]] + R.V[i + 1:] %}{% endif %}
+          {% endfor %}
+        {% endif %}
+        {% set result_pair = namespace(corr='', att='', kind='') %}
+        {% set rraw = result_raw | string | trim %}
+        {% if ':' in rraw %}
+          {% set p0 = rraw.split(':')[0] %}
+          {% if '-' in p0 %}
+            {% set pc = p0.split('-') %}
+            {% if pc[0].isdigit() and pc[0] | length >= 10 and pc[1].isdigit() %}
+              {% set result_pair.corr = pc[0] %}{% set result_pair.att = pc[1] %}
+              {% set result_pair.kind = rraw.split(':', 1)[1] | trim %}
+            {% endif %}
+          {% endif %}
+        {% endif %}
+        {% set matched_ok = result_pair.corr != '' and R.Rcorr != '~' and R.Rcorr == result_pair.corr and (R.Ratt | string) == result_pair.att and R.Rinflight != '~' and result_pair.kind == 'ok' %}
+        {% set matched_error = result_pair.corr != '' and R.Rcorr != '~' and R.Rcorr == result_pair.corr and (R.Ratt | string) == result_pair.att and R.Rinflight != '~' and result_pair.kind == 'error' %}
+        {% set stale_result = result_pair.corr != '' and not matched_ok and not matched_error %}
+        {% if matched_ok %}
+          {% set R.clear_result = true %}
+          {% set R.Rcorr = '~' %}{% set R.Ratt = 0 %}{% set R.Rinflight = '~' %}{% set R.Rcount = 0 %}{% set R.Rreason = 'init' %}
+          {% set R.protection_ended_now = true %}
+          {% set R.hold_write = 'sentinel' %}
+        {% elif matched_error %}
+          {% set R.clear_result = true %}
+          {% set R.Rinflight = (now_epoch + (retry_seconds_in | int)) | string %}
+          {% set R.Rreason = 'retry' %}
+        {% elif stale_result %}
+          {% set R.clear_result = true %}
+        {% endif %}
+        {% set expiry_ref = R.S | int(0) if R.S != '~' else now_epoch %}
+        {% set diff_list = namespace(v=[]) %}
+        {% for i in range(4) %}{% if R.D[i] == '1' %}{% set diff_list.v = diff_list.v + [i] %}{% endif %}{% endfor %}
+        {% set verdict_done = namespace(v=false) %}
+        {% if R.E == 1 and R.S != '~' and now_epoch >= (R.S | int) and not occ.off and not release_on %}
+          {% set blocked_avail = false %}
+          {% for i in diff_list.v %}{% if R.A[i] == '0' %}{% set blocked_avail = true %}{% endif %}{% endfor %}
+          {% if not blocked_avail %}
+            {% set shapeof = namespace(ok=false) %}
+            {% for passn in [0, 1] %}
+              {% for s in slots.v %}
+                {% if not verdict_done.v and s.has and not s.cf %}
+                  {% set is_safety = (s.rec.get('c') == 's') %}
+                  {% if (passn == 0 and is_safety) or (passn == 1 and not is_safety) or (passn == 1 and is_safety) %}
+                    {% set rec = s.rec %}
+                    {% set ev = rec.get('e', {}) %}
+                    {% set rreg = rec.get('r', 0) | int(0) %}
+                    {% set xexp = rec.get('x', rreg + 60) | int(0) %}
+                    {% if ev is mapping and rreg > RBint and xexp >= expiry_ref %}
+                      {% set eff = namespace(v=[]) %}
+                      {% set bad = false %}
+                      {% for i in range(4) %}
+                        {% if knames[i] in ev %}
+                          {% if fmt(ev[knames[i]]) != R.B[i] %}{% set eff.v = eff.v + [i] %}{% endif %}
+                          {% if fmt(ev[knames[i]]) != R.B[i] and R.V[i] != fmt(ev[knames[i]]) %}{% set bad = true %}{% endif %}
+                          {% if fmt(ev[knames[i]]) == R.B[i] and R.V[i] != R.B[i] and R.D[i] == '1' %}{% set bad = true %}{% endif %}
+                          {% if R.T[i] == '1' and knames[i] in ev %}{% set bad = true %}{% endif %}
+                        {% endif %}
+                      {% endfor %}
+                      {% set subset = true %}
+                      {% for i in diff_list.v %}{% if i not in eff.v %}{% set subset = false %}{% endif %}{% endfor %}
+                      {% set full = subset and (diff_list.v | length == eff.v | length) and (eff.v | length > 0) %}
+                      {% set conf = namespace(found=false, idx=0) %}
+                      {% for cslot in slots.v %}
+                        {% if cslot.has and cslot.cf and not cslot.blocked
+                          and cslot.rec.get('w') == rec.get('w') and cslot.rec.get('k') == rec.get('k')
+                          and (cslot.rec.get('g', -1) | int(-1)) == (rec.get('g', -2) | int(-2))
+                          and (cslot.rec.get('rr', -1) | int(-1)) == rreg %}
+                          {% set conf.found = true %}{% set conf.idx = cslot.idx %}
+                        {% endif %}
+                      {% endfor %}
+                      {% if s.blocked and subset and not bad and eff.v | length > 0 %}
+                        {% set R.log_consumed = true %}
+                      {% endif %}
+                      {% if verdict_done.v == false and not s.blocked and subset and not bad and eff.v | length > 0 %}
+                        {% if is_safety and passn == 0 %}
+                          {% if conf.found %}
+                            {% set R.consumed_slots = R.consumed_slots + [s.idx] %}
+                            {% set R.consumed_slots = R.consumed_slots + [conf.idx] %}
+                            {% set R.Kmask = R.Kmask[:s.idx - 1] + '1' + R.Kmask[s.idx:] %}
+                            {% set R.Kmask = R.Kmask[:conf.idx - 1] + '1' + R.Kmask[conf.idx:] %}
+                            {% set kx = R.KX | int(0) if R.KX != '~' else 0 %}
+                            {% set R.KX = [kx, rreg, s.stamp] | max | string %}
+                            {% for i in diff_list.v %}{% if i in eff.v %}{% set R.D = R.D[:i] + '0' + R.D[i + 1:] %}{% endif %}{% endfor %}
+                            {% set diff_list.v = diff_list.v | select('not in', eff.v) | list %}
+                            {% if R.D == '0000' %}
+                              {% set R.verdict = 'safety-intent-matched-corroborated' %}
+                              {% set verdict_done.v = true %}
+                            {% endif %}
+                          {% endif %}
+                        {% elif full and diff_list.v | length > 0 %}
+                          {% if conf.found %}
+                            {% set R.consumed_slots = R.consumed_slots + [s.idx] %}
+                            {% set R.consumed_slots = R.consumed_slots + [conf.idx] %}
+                            {% set R.Kmask = R.Kmask[:s.idx - 1] + '1' + R.Kmask[s.idx:] %}
+                            {% set R.Kmask = R.Kmask[:conf.idx - 1] + '1' + R.Kmask[conf.idx:] %}
+                            {% set kx = R.KX | int(0) if R.KX != '~' else 0 %}
+                            {% set R.KX = [kx, rreg, s.stamp] | max | string %}
+                            {% set R.verdict = ('safety-intent-matched-corroborated' if is_safety else 'policy-intent-matched-corroborated') %}
+                            {% set verdict_done.v = true %}
+                          {% else %}
+                            {% set R.log_uncorroborated = true %}
+                          {% endif %}
+                        {% endif %}
+                      {% endif %}
+                    {% endif %}
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+            {% endfor %}
+            {% if not verdict_done.v %}
+              {% set R.verdict = 'unattributed' %}
+            {% endif %}
+            {% set R.attribution_new = R.verdict %}
+            {% if R.verdict == 'unattributed' %}
+              {% set attrib_epoch = R.LE | int(0) if R.LE != '~' and (R.LE | int(0)) > 0 else ((le_helper_epoch | int(0)) if le_helper_epoch != '~' else now_epoch) %}
+              {% set R.hold_write = 'set' %}
+              {% set R.hold_deadline = attrib_epoch + (hold_minutes_in | int) * 60 %}
+            {% endif %}
+            {% for i in range(4) %}
+              {% if R.A[i] == '1' and R.V[i] != '~' %}{% set R.B = R.B[:i] + [R.V[i]] + R.B[i + 1:] %}{% endif %}
+            {% endfor %}
+            {% set R.E = 0 %}{% set R.D = '0000' %}{% set R.T = '0000' %}{% set R.O = 0 %}{% set R.S = '~' %}
+          {% endif %}
+        {% endif %}
+        {% for s in slots.v %}
+          {% if s.has and s.idx not in R.consumed_slots and not s.blocked %}
+            {% set sexp = (s.rec.get('x', (s.rec.get('r', 0) | int(0)) + 60) | int(0)) %}
+            {% if sexp < now_epoch and sexp > 0 %}
+              {% set R.ack_calls = R.ack_calls + [{'idx': s.idx, 'payload': s.raw}] %}
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+        {% for ci in R.consumed_slots %}
+          {% set cslot = slots.v[ci - 1] %}
+          {% set R.ack_calls = R.ack_calls + [{'idx': ci, 'payload': cslot.raw}] %}
+        {% endfor %}
+        {% set cancel_release = release_on and protection_old %}
+        {% if cancel_release %}
+          {% set R.clear_release = true %}
+          {% set R.E = 0 %}{% set R.D = '0000' %}{% set R.T = '0000' %}{% set R.S = '~' %}
+        {% endif %}
+        {% set hold_valid_old = hold_until_epoch != '~' %}
+        {% set expiry_due = hold_valid_old and (hold_until_epoch | int) <= now_epoch and token_protection_old %}
+        {% set deferred_prior = 'recalc-pending' in token_old %}
+        {% set due = (cancel_occ or cancel_release or expiry_due or deferred_prior) and not matched_ok %}
+        {% set due_reason = 'release' if (cancel_occ or cancel_release) else 'expire' %}
+        {% set retry_due = R.Rinflight != '~' and R.Rreason == 'retry' and now_epoch >= (R.Rinflight | int(0)) and not matched_ok and not matched_error %}
+        {% set timeout_due = R.Rinflight != '~' and R.Rreason != 'retry' and R.Rcorr != '~' and now_epoch > (R.Rinflight | int(0)) + (timeout_seconds_in | int) and result_pair.corr == '' and not matched_ok %}
+        {% if retry_due or timeout_due %}
+          {% set R.Rcorr = (now_epoch * 1000) | string %}
+          {% set R.Ratt = (R.Ratt | int) + 1 %}
+          {% set R.Rinflight = now_epoch | string %}
+          {% set R.Rcount = (R.Rcount | int) + 1 %}
+          {% set R.Rreason = 'retry' %}
+          {% set R.call_recalc = true %}
+          {% set R.corr_id = R.Rcorr + '-' + (R.Ratt | string) %}
+          {% set R.corr_reason = 'retry' %}
+          {% set R.hold_write = 'sentinel' if expiry_due or deferred_prior else R.hold_write %}
+        {% elif due and R.Rinflight == '~' %}
+          {% if saf.clear %}
+            {% set R.Rcorr = (now_epoch * 1000) | string %}
+            {% set R.Ratt = 1 %}
+            {% set R.Rinflight = now_epoch | string %}
+            {% set R.Rcount = 1 %}
+            {% set R.Rreason = due_reason %}
+            {% set R.call_recalc = true %}
+            {% set R.corr_id = R.Rcorr + '-1' %}
+            {% set R.corr_reason = due_reason %}
+            {% set R.hold_write = 'sentinel' %}
+            {% set R.protection_ended_now = true %}
+          {% else %}
+            {% set R.deferred = true %}
+            {% set R.hold_write = 'sentinel' %}
+          {% endif %}
+        {% endif %}
+        {% if (cancel_occ or cancel_release) and R.hold_write == 'none' and not matched_ok %}
+          {% if R.Rinflight != '~' %}{% set R.hold_write = 'sentinel' %}{% endif %}
+        {% endif %}
+        {% set committed_future_final = commit_future_old %}
+        {% if R.hold_write == 'set' %}{% set committed_future_final = R.hold_deadline > now_epoch %}{% endif %}
+        {% if R.hold_write == 'sentinel' %}{% set committed_future_final = false %}{% endif %}
+        {% set pair_str = (R.Rcorr + '-' + (R.Ratt | string)) if R.Rcorr != '~' else 'none' %}
+        {% if R.deferred %}
+          {% set gs_new = 'recalc-pending;discharge=' + pair_str %}
+        {% elif R.E == 1 and committed_future_final %}
+          {% set gs_new = 'provisional+held;discharge=' + pair_str %}
+        {% elif R.E == 1 %}
+          {% set gs_new = 'provisional;discharge=' + pair_str %}
+        {% elif committed_future_final %}
+          {% set gs_new = 'held;discharge=' + pair_str %}
+        {% elif R.Rinflight != '~' or R.protection_ended_now %}
+          {% set gs_new = 'protection-ended;discharge=' + pair_str %}
+        {% else %}
+          {% set gs_new = 'off;discharge=' + pair_str %}
+        {% endif %}
+        {% set R.guard_state_new = gs_new %}
+        {% if R.attribution_new == '' %}{% set R.attribution_new = attribution_raw | string %}{% endif %}
+        {% if obs.candidate %}
+          {% set R.last_edit_write = true %}
+          {% set R.last_edit_epoch = now_epoch | string %}
+        {% endif %}
+        {% if snapshot_raw | string | trim == '' %}
+          {% for s in slots.v %}
+            {% if s.has and not s.cf and not R.snapshot_write %}
+              {% set R.snapshot_write = true %}
+              {% set R.snapshot_value = {'i': now_epoch, 'x': s.rec.get('x', (s.rec.get('r', 0) | int(0)) + 60), 'w': s.rec.get('w', ''), 'k': s.rec.get('k', ''), 'e': s.rec.get('e', {})} | tojson %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {% if is_startup %}
+          {% set R.probe_write = true %}
+          {% set R.probe_value = 'ok:' + (now_epoch | string) %}
+        {% endif %}
+        {% set hold_active_now = R.E == 1 or committed_future_final or R.deferred %}
+        {% if recirc_enabled_in %}
+          {% set Cexp0 = R.Cexp %}{% set Calloff0 = R.Calloff %}
+          {% set alloff_now = dem.known_off and dem.count > 0 and not dem.any_on %}
+          {% if alloff_now and Calloff0 == '~' %}{% set R.Calloff = now_epoch | string %}{% endif %}
+          {% if not alloff_now %}{% set R.Calloff = '~' %}{% set Calloff0 = '~' %}{% endif %}
+          {% set targets = recirc_targets_in if recirc_targets_in is list else ([recirc_targets_in] if recirc_targets_in is mapping else []) %}
+          {% set tindex = namespace(v=0) %}
+          {% set any_unpaused = false %}
+          {% for t in targets %}
+            {% set tindex.v = tindex.v + 1 %}
+            {% if t is mapping and t.get('entity') and t.get('action') %}
+              {% set fr = t.get('fan_only_safe', false) %}
+              {% if (hold_active_now and fr) or not hold_active_now %}{% set any_unpaused = true %}{% endif %}
+            {% endif %}
+          {% endfor %}
+          {% set event_on = false %}{% set event_off = false %}{% set event_exempt = false %}
+          {% if dem.any_on and (recirc_last_raw | string) != 'on' %}{% set event_on = true %}{% endif %}
+          {% if dem.any_on and Cexp0 != '~' and now_epoch >= (Cexp0 | int(0)) and any_unpaused %}{% set event_on = true %}{% set event_exempt = true %}{% endif %}
+          {% if R.protection_ended_now and dem.any_on %}{% set event_on = true %}{% set event_exempt = true %}{% set R.Cended = (R.Cended | int) + 1 %}{% endif %}
+          {% if alloff_now and R.Calloff != '~' and now_epoch >= (R.Calloff | int(0)) + (debounce_seconds_in | int) and (recirc_last_raw | string) != 'off' %}{% set event_off = true %}{% endif %}
+          {% set issued = namespace(any=false, onval=recirc_on_minutes_in | int) %}
+          {% set tindex2 = namespace(v=0) %}
+          {% for t in targets %}
+            {% set tindex2.v = tindex2.v + 1 %}
+            {% if t is not mapping or not t.get('entity') or not t.get('action') or not t.get('request_parameter') %}
+              {% set R.recirc_disabled_logs = R.recirc_disabled_logs + [tindex2.v | string] %}
+            {% elif t.get('static_parameters') is defined and t.get('static_parameters') is not none and (t.get('static_parameters') is not mapping) %}
+              {% set R.recirc_disabled_logs = R.recirc_disabled_logs + [tindex2.v | string] %}
+            {% elif (t.get('request_parameter') | int(0)) < 1 %}
+              {% set R.recirc_disabled_logs = R.recirc_disabled_logs + [tindex2.v | string] %}
+            {% else %}
+              {% set ent = t.get('entity') | string %}
+              {% set act = t.get('action') | string %}
+              {% set dom = ent.split('.')[0] if '.' in ent else 'homeassistant' %}
+              {% set act_full = act if '.' in act else dom + '.' + act %}
+              {% set onval = t.get('request_parameter') | int %}
+              {% set issued.onval = onval %}
+              {% set fr = t.get('fan_only_safe', false) %}
+              {% set paused = hold_active_now and not fr %}
+              {% set stat = t.get('static_parameters') if t.get('static_parameters') is mapping else {} %}
+              {% if event_on and not paused %}
+                {% set cdv = dict(stat, request_parameter=onval, entity_id=ent) %}
+                {% set R.recirc_calls = R.recirc_calls + [{'action': act_full, 'entity': ent, 'value': onval, 'call_data': cdv}] %}
+                {% set issued.any = true %}
+              {% elif event_off and not paused %}
+                {% set cdv = dict(stat, request_parameter=0, entity_id=ent) %}
+                {% set R.recirc_calls = R.recirc_calls + [{'action': act_full, 'entity': ent, 'value': 0, 'call_data': cdv}] %}
+                {% set issued.any = true %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          {% if event_on and issued.any %}
+            {% set R.recirc_last_write = 'on' %}
+            {% set R.Cexp = (now_epoch + issued.onval * 60) | string %}
+          {% elif event_off and issued.any %}
+            {% set R.recirc_last_write = 'off' %}
+            {% set R.Cexp = '~' %}
+          {% endif %}
+        {% endif %}
+        {% set km = R.Kmask %}
+        {% if km == '00000000' %}{% set R.KX = '~' %}{% endif %}
+        {% set R.mirror = 'v3|B=' + (R.B | join(',')) + '|V=' + (R.V | join(',')) + '|A=' + R.A + '|E=' + (R.E | string) + '|D=' + R.D + '|T=' + R.T + '|O=' + (R.O | string) + '|S=' + R.S + '|LE=' + R.LE + '|RB=' + R.RB + '|R=' + R.Rcorr + ',' + (R.Ratt | string) + ',' + R.Rinflight + ',' + (R.Rcount | string) + ',' + R.Rreason + '|C=' + R.Cexp + ',' + R.Calloff + ',' + (R.Cended | string) + '|K=' + R.Kmask + ',' + R.KX %}
+        {% set overflow = false %}
+        {% for i in range(4) %}
+          {% set tokb = R.B[i] | string %}{% set tokv = R.V[i] | string %}
+          {% if i < 3 %}
+            {% if (tokb != '~' and (tokb | length > 7 or not (tokb is match('^-?[0-9]+(\\.[0-9]+)?$')))) or (tokv != '~' and (tokv | length > 7 or not (tokv is match('^-?[0-9]+(\\.[0-9]+)?$')))) %}{% set overflow = true %}{% endif %}
+          {% else %}
+            {% if (tokb != '~' and (tokb | length > 12 or not (tokb is match('^[a-z_]+$')))) or (tokv != '~' and (tokv | length > 12 or not (tokv is match('^[a-z_]+$')))) %}{% set overflow = true %}{% endif %}
+          {% endif %}
+        {% endfor %}
+        {% if (R.mirror | length) > 255 %}{% set overflow = true %}{% endif %}
+        {% set R.mirror_overflow = overflow %}
+        {{ {'mirror': R.mirror, 'mirror_overflow': overflow, 'mirror_reset': R.reset,
+            'candidate': obs.candidate, 'verdict': R.verdict,
+            'attribution_new': R.attribution_new, 'guard_state_new': R.guard_state_new,
+            'hold_write': R.hold_write, 'hold_deadline': R.hold_deadline,
+            'last_edit_write': R.last_edit_write, 'last_edit_epoch': R.last_edit_epoch,
+            'snapshot_write': R.snapshot_write, 'snapshot_value': R.snapshot_value,
+            'probe_write': R.probe_write, 'probe_value': R.probe_value,
+            'clear_release': R.clear_release, 'clear_result': R.clear_result,
+            'call_recalc': R.call_recalc, 'corr_id': R.corr_id, 'corr_reason': R.corr_reason,
+            'deferred': R.deferred, 'ack_calls': R.ack_calls, 'recirc_calls': R.recirc_calls,
+            'recirc_last_write': R.recirc_last_write,
+            'log_uncorroborated': R.log_uncorroborated, 'log_consumed': R.log_consumed,
+            'probe_error_safety': R.probe_error_safety,
+            'recirc_disabled_logs': R.recirc_disabled_logs,
+            'hold_until_epoch': hold_until_epoch, 'now_epoch': now_epoch} | tojson }}
+  - variables:
+      g: "{{ guard_json_raw | from_json }}"
+      mirror_rendered: "{{ g.mirror }}"
+      mirror_overflow: "{{ g.mirror_overflow }}"
+      mirror_reset: "{{ g.mirror_reset }}"
+  - if:
+      - condition: template
+        value_template: "{{ mirror_reset }}"
+    then:
+      - variables:
+          log_note: "mirror-parse-failed: mirror RESET before processing this run"
+  - if:
+      - condition: template
+        value_template: "{{ mirror_overflow }}"
+    then:
+      - variables:
+          log_note: "mirror-overflow: rendered mirror exceeds grammar bounds; write omitted, protection derives from helpers"
+  - if:
+      - condition: template
+        value_template: "{{ not mirror_overflow }}"
+    then:
+      - action: input_text.set_value
+        continue_on_error: true
+        target:
+          entity_id: "{{ guard_mirror_entity }}"
+        data:
+          value: "{{ mirror_rendered }}"
+      - variables:
+          mirror_readback: "{{ states(guard_mirror_entity) }}"
+      - if:
+          - condition: template
+            value_template: "{{ mirror_readback != mirror_rendered }}"
+        then:
+          - variables:
+              log_note: "mirror-write-failed: read-back mismatch; run performs zero side effects"
+          - stop: "mirror-write-failed"
+  - if:
+      - condition: template
+        value_template: "{{ g.log_uncorroborated }}"
+    then:
+      - variables:
+          log_note: "intent-match-uncorroborated: eligible intent without corroborating confirm; protection retained"
+  - if:
+      - condition: template
+        value_template: "{{ g.log_consumed }}"
+    then:
+      - variables:
+          log_note: "consumed-slot-standing: consumed payload checked before corroboration and not used"
+  - if:
+      - condition: template
+        value_template: "{{ g.probe_error_safety }}"
+    then:
+      - variables:
+          log_note: "probe config error: safety entry without an explicit active_state literal or default domain; treated active"
+  - if:
+      - condition: template
+        value_template: "{{ g.last_edit_write }}"
+    then:
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: "{{ last_edit_entity }}"
+        data:
+          datetime: "{{ as_datetime(g.last_edit_epoch | int) | string }}"
+  - if:
+      - condition: template
+        value_template: "{{ g.hold_write == 'set' }}"
+    then:
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: "{{ hold_until_entity }}"
+        data:
+          datetime: "{{ as_datetime(g.hold_deadline | int) | string }}"
+  - if:
+      - condition: template
+        value_template: "{{ g.hold_write == 'sentinel' }}"
+    then:
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: "{{ hold_until_entity }}"
+        data:
+          datetime: "1970-01-01T00:00:00"
+  - action: input_text.set_value
+    target:
+      entity_id: "{{ attribution_entity }}"
+    data:
+      value: "{{ g.attribution_new }}"
+  - action: input_text.set_value
+    target:
+      entity_id: "{{ guard_state_entity }}"
+    data:
+      value: "{{ g.guard_state_new }}"
+  - if:
+      - condition: template
+        value_template: "{{ g.snapshot_write }}"
+    then:
+      - action: input_text.set_value
+        target:
+          entity_id: "{{ snapshot_entity }}"
+        data:
+          value: "{{ g.snapshot_value }}"
+  - if:
+      - condition: template
+        value_template: "{{ g.probe_write }}"
+    then:
+      - action: input_text.set_value
+        target:
+          entity_id: "{{ probe_entity }}"
+        data:
+          value: "{{ g.probe_value }}"
+  - if:
+      - condition: template
+        value_template: "{{ g.clear_release }}"
+    then:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: "{{ release_entity }}"
+  - if:
+      - condition: template
+        value_template: "{{ g.clear_result }}"
+    then:
+      - action: input_text.set_value
+        target:
+          entity_id: "{{ recalc_result_entity }}"
+        data:
+          value: ""
+  - repeat:
+      for_each: "{{ g.ack_calls }}"
+      sequence:
+        - action: "{{ register_entity }}"
+          data:
+            mode: "ack"
+            slot: "{{ repeat.item.idx }}"
+            payload: "{{ repeat.item.payload }}"
+  - if:
+      - condition: template
+        value_template: "{{ g.call_recalc }}"
+    then:
+      - action: "{{ recalc_entity }}"
+        data:
+          correlation_id: "{{ g.corr_id }}"
+          reason: "{{ g.corr_reason }}"
+  - repeat:
+      for_each: "{{ g.recirc_disabled_logs }}"
+      sequence:
+        - variables:
+            log_note: "probe-disabled recirculation target entry index {{ repeat.item }}: zero calls to that entry"
+  - repeat:
+      for_each: "{{ g.recirc_calls }}"
+      sequence:
+        - action: "{{ repeat.item.action }}"
+          target:
+            entity_id: "{{ repeat.item.entity }}"
+          data_template: "{{ repeat.item.call_data }}"
+  - if:
+      - condition: template
+        value_template: "{{ g.recirc_last_write != '' }}"
+    then:
+      - action: input_text.set_value
+        target:
+          entity_id: "{{ recirc_last_entity }}"
+        data:
+          value: "{{ g.recirc_last_write }}"

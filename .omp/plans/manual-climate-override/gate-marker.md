@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
   "feature": "manual-climate-override",
-  "revision": "r14",
+  "revision": "r20",
   "projectRoot": "/home/opencode/projects/default/advanced-hvac",
   "authorizationId": "owner-authorization:c00e1c833647097295f90f488e40a99d",
   "envelopeId": "env-manual-climate-override-planning",
-  "packetDigest": "fe4d8aa8f591fb430ab4ad21f77a1358ec7a709d30a0a73c66bc6c1f4750f93c",
+  "packetDigest": "3e17da5e1e5e89a394ba8d82277b95e3577f1ee02313fed0546a7b12d319e2dc",
   "selectedBranchId": "main"
 }

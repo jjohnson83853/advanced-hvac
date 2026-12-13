@@ -1,0 +1,53 @@
+{
+ "role": "code-reviewer",
+ "reviewerId": "codereviewer-guard-blueprint-r19",
+ "candidateId": "manual-climate-override-blueprint-r19",
+ "revision": "r19",
+ "authorIds": [
+  "planner:GuardSpecImpl15R19"
+ ],
+ "inputs": [
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/manual-climate-override-blueprint-r15-spec-r19.md",
+   "sha256": "8bfe4864cd7e16d0e417bd391085f387022afbf4970094226388a4f6f289b25c"
+  },
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.scratch/manual-climate-override/issues/02-blueprint-implementation.md",
+   "sha256": "1399333fc56e36aab8d51290541ea0260ad9dbef5e11aed1236b1209e72a5956"
+  }
+ ],
+ "dispatches": [
+  {
+   "name": "CodeReviewGuardBlueprintR19",
+   "agent": "code-reviewer",
+   "reviewerId": "codereviewer-guard-blueprint-r19",
+   "targetCandidateId": "manual-climate-override-blueprint-r19",
+   "targetRevision": "r19",
+   "taskSha256": "e7f6f9a61b29958f9c469c2d7be84e0c3dc6d6f3ea391d2685eb07b99a6fa94f",
+   "instructionsSha256": "e7f6f9a61b29958f9c469c2d7be84e0c3dc6d6f3ea391d2685eb07b99a6fa94f",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-blueprint-r15-spec-r19.md",
+     ".scratch/manual-climate-override/issues/02-blueprint-implementation.md"
+    ]
+   }
+  },
+  {
+   "name": "CriticGuardBlueprintR19",
+   "agent": "critic",
+   "reviewerId": "critic-guard-blueprint-r19",
+   "targetCandidateId": "manual-climate-override-blueprint-r19",
+   "targetRevision": "r19",
+   "taskSha256": "b6a6129379de883adb4b3d60906f1cfd91bf10b1fa1e852113cc881006c57c5a",
+   "instructionsSha256": "b6a6129379de883adb4b3d60906f1cfd91bf10b1fa1e852113cc881006c57c5a",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-blueprint-r15-spec-r19.md",
+     ".scratch/manual-climate-override/issues/02-blueprint-implementation.md"
+    ]
+   }
+  }
+ ],
+ "invocationId": "378c21e0-7c1d-40d7-9e65-a7ef8a6814de",
+ "output": "## Code Review Summary\n\n**Verdict at top: PASS (APPROVE)**\n\n**Mode:** specification \u00b7 **Pass:** repair-round-4 \u00b7 **Candidate:** r19 (sha256 8bfe4864cd7e16d0e417bd391085f387022afbf4970094226388a4f6f289b25c).\n\n**Total Issues:** 1 \u2014 CRITICAL 0 \u00b7 HIGH 0 \u00b7 MEDIUM 0 \u00b7 LOW 1\n\n### Disposition Verification\n**CR-G2-R1 (fan safety default) \u2014 CLOSED.** AD-46 splits sets exactly as r14: demand binary_sensor/switch/fan -> on_state=on; safety binary_sensor/switch -> active_state=on only; any other domain incl fan without explicit active_state literal = probe config error treated active; fan-off never safety-clears by default. AC6 aligned; AC22 fan-safety oracle added.\n**CR-G1-R1 (registry wording) \u2014 CLOSED.** helpers/selector.py registers 46 types, no script type; \"registers no script selector type\" wording correct; entity+{domain:script} conclusion valid.\n\n### Issues\n**[LOW][stale-edit] Task-ledger preamble still credits r18 with the full r14 default restoration** \u2014 ID CR-G2-R1-H1. Unchanged tasks preamble says r18 restored G2 defaults to r14; r18 did not restore safety set. Non-normative, contradicted by normative AD-46. Fix when tasks next touched: narrow clause to input_boolean removal, attribute fan-safety split to r19. Advisory only; no dispatch blocker.\n\n### Recommendation\nAPPROVE\n"
+}

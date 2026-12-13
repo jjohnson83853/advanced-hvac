@@ -1,0 +1,13 @@
+{
+ "i": "Dispatching CodeReviewGuardBlueprintR15",
+ "context": "Mode: specification, pass: initial. Candidate manual-climate-override-blueprint-r15c revision r15. Review the specification independently for correctness, feasibility, internal consistency, contract completeness and risk against ticket R1-R17 and acceptance AC1-AC22 plus ticket 02 AC-impl-1..5. Read .omp/artifacts/manual-climate-override-blueprint-r15-spec-r15.md (sha256 a5e02efe2f3bb015c693b7c006e8e67e61c2ffb4a953fb044a5545b2c29c3176) and .scratch/manual-climate-override/issues/02-blueprint-implementation.md. Pay attention: projection symmetry (AC owners vs task acceptanceIds), T9 reuse from r14 amend, WritePaths/effects consistency, AD-40..AD-48 bounds, AC19 scenario oracles, AC20 provisioning inspection. Report findings with severity and exact spec locations; verdict PASS or REVISE at top.\n\n```review-read-set\n{\"paths\": [\".omp/artifacts/manual-climate-override-blueprint-r15-spec-r15.md\", \".scratch/manual-climate-override/issues/02-blueprint-implementation.md\"]}\n```",
+ "tasks": [
+  {
+   "i": "Review r15 CodeReviewGuardBlueprintR15",
+   "name": "CodeReviewGuardBlueprintR15",
+   "agent": "code-reviewer",
+   "task": "Mode: specification, pass: initial. Candidate manual-climate-override-blueprint-r15c revision r15. Review the specification independently for correctness, feasibility, internal consistency, contract completeness and risk against ticket R1-R17 and acceptance AC1-AC22 plus ticket 02 AC-impl-1..5. Read .omp/artifacts/manual-climate-override-blueprint-r15-spec-r15.md (sha256 a5e02efe2f3bb015c693b7c006e8e67e61c2ffb4a953fb044a5545b2c29c3176) and .scratch/manual-climate-override/issues/02-blueprint-implementation.md. Pay attention: projection symmetry (AC owners vs task acceptanceIds), T9 reuse from r14 amend, WritePaths/effects consistency, AD-40..AD-48 bounds, AC19 scenario oracles, AC20 provisioning inspection. Report findings with severity and exact spec locations; verdict PASS or REVISE at top.\n\n```review-read-set\n{\"paths\": [\".omp/artifacts/manual-climate-override-blueprint-r15-spec-r15.md\", \".scratch/manual-climate-override/issues/02-blueprint-implementation.md\"]}\n```",
+   "solutionSpace": "independent specification review; findings only"
+  }
+ ]
+}

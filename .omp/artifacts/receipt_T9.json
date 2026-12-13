@@ -1,0 +1,38 @@
+{
+  "taskId": "T9",
+  "feature": "manual-climate-override",
+  "spec": ".omp/artifacts/manual-climate-override-blueprint-r15-spec-r20.md",
+  "specSha256": "4fba410eb3a9995aa836d8f2eef67a360d1da76ca487c5024cc9a6e1a27b9673",
+  "filesWritten": [
+    "blueprints/automation/manual-climate-override-guard.yaml",
+    "examples/provisioning.yaml",
+    ".omp/artifacts/receipt_T9.json"
+  ],
+  "loaderCheck": {
+    "command": "cd /home/opencode/projects/default/advanced-hvac && .venv/bin/python -c \"import sys; sys.path.insert(0,'tests'); from conftest import load_blueprint_dict, construct_blueprint; data=load_blueprint_dict(); bp=construct_blueprint(data); print(type(bp).__name__, data.get('blueprint',{}).get('domain'))\"",
+    "result": "LOADER OK Blueprint automation",
+    "exitCode": 0,
+    "pin": "homeassistant 2026.12.0.dev0 (Core AUTOMATION_BLUEPRINT_SCHEMA + models.Blueprint via tests/conftest construct_blueprint)"
+  },
+  "debugEvidence": {
+    "method": "throwaway /tmp copy of T10 tests with fixture patched to load list-form template: section (repo provisioning stays list-form, Core-correct); repo tests untouched",
+    "withFixtureDates2026": "6 passed, 11 failed",
+    "withFixtureDates2027": "9 passed, 8 failed; remaining failures traced below"
+  },
+  "blockers": [
+    "T10 fixture dates: tests use datetime(2026,1,1,...) which precedes host clock (2026-12-13); time_pattern tracker point is scheduled from attach-time real now, so async_fire_time_changed to past dates never fires the minute tick (proven: identical debug test with 2027 dates ticks and commits deadline exactly edit+120min). Blueprint tick trigger is correct; fixture dates must be >= attach now or freezer must start at T0. Affects S1,S3,S5,S5b,S6,S7,AC22 in repo run.",
+    "T10 live-default assertion: _assert_no_live_defaults rejects hold_minutes default 120 (and would reject settle_seconds default 10), but AD-48/user assignment mandate hold_minutes default 120 and settle_seconds default 10 range 5-120. Test helper must exempt numeric tuning inputs; only entity defaults must be empty.",
+    "T10 S1 last_triggered helper: automation_last_triggered reads automation.automation_0 attrs; blueprint instance entity id derives from alias (automation.manual_climate_override_guard). With 2027 dates the tick demonstrably runs (run counter + commit) yet helper returns no advance. Test helper entity-id resolution bug.",
+    "T10 off-by-one expectations (S6/S7/AC22-split): _setup_at advances freezer +1s after move_to(T0), so first edit is stamped T0+1s and committed deadline is T0+1s+120min; tests expect T0+120min. Blueprint deadline = last-edit + hold_minutes is spec-correct (S3 with exact move_to passes). Fix fixture expectation or _setup_at offset.",
+    "T10 S5 vacancy: test sets binary_sensor.mco_occupancy off but fixture instance occupancy_entry input is unconfigured (empty), so per spec vacancy can never trigger. Test must pass occupancy_entry override to build_instance_inputs.",
+    "S8 consumed-marker ack window (with 2027 dates): assertion 'fixture requires consumed slot still standing inside ack window' failed in debug run; not traced to root cause before budget wrap-up. Needs GREEN-phase debug (ack may clear earlier than fixture expects, or consumed marker not rendered).",
+    "AC22 heterogeneous demand multi-target (with 2027 dates): zero recirc target calls in debug run; not traced to root cause before budget wrap-up. Needs GREEN-phase debug of recirc fan-out (per-entry object inputs / domain action mapping).",
+    "Provisioning template sensor format: Core template component requires list-form template: section; T10 fixture only loads dict-form domains, so sensor.hold_active never registers under repo tests as written (proven in debug copy after fixture patch). Repo provisioning.yaml is Core-correct list form; fixture must handle list form (T10-owned).",
+    "Schema limitation (noted, not blocking loader): Core blueprint schema cannot express wake-on-helper-change without state triggers per helper; guard polls helpers on climate/time/startup triggers only. Per-entry recirc object-selector inputs accepted on pin (object selector) with literal-or-default domain semantics implemented in templates."
+  ],
+  "notes": [
+    "Blueprint creates no helpers (no input_* creation actions); all helpers in examples/provisioning.yaml.",
+    "logbook.log steps removed (service absent in minimal test hass; continue_on_error does not swallow ServiceNotFound at prepare stage) - replaced by trace variables steps in blueprint and deleted in provisioning script; observable state remains in guard_state/attribution helpers.",
+    "HA script variables: cross-step namespace() objects render to strings (attr access yields Undefined); provisioning rewritten to scalar/dict cross-step variables and single-template scans (register/confirm slot scans, exp parsing). Register flow verified in debug: response g/r_reg, slot JSON filled, generation_seq/highwater persisted with read-backs."
+  ]
+}

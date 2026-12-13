@@ -1,0 +1,13 @@
+{
+ "i": "Dispatching CodeReviewGuardBlueprintR16",
+ "context": "Mode: specification, pass: repair-round-1. Candidate manual-climate-override-blueprint-r16 revision r16 repairs CodeReviewer REQUEST CHANGES seq12 findings CR-H1..H5/CR-M6..M11/CR-L1..L4 on r15. Verify each disposition in delta findings (fixed-by-claim locations) and review revised spec independently for correctness, consistency, feasibility, contract completeness vs ticket 02 AC-impl-1..5 and preserved r14 design. Read .omp/artifacts/manual-climate-override-blueprint-r15-spec-r16.md (sha256 b5984fb68f2396e619e2737fcb383769f748daed8990e44ca1bb0d232681f12e) and .scratch/manual-climate-override/issues/02-blueprint-implementation.md. Verdict PASS or REQUEST CHANGES at top with findings carrying severity.\n\n```review-read-set\n{\"paths\": [\".omp/artifacts/manual-climate-override-blueprint-r15-spec-r16.md\", \".scratch/manual-climate-override/issues/02-blueprint-implementation.md\"]}\n```",
+ "tasks": [
+  {
+   "i": "Review r16 CodeReviewGuardBlueprintR16",
+   "name": "CodeReviewGuardBlueprintR16",
+   "agent": "code-reviewer",
+   "task": "Mode: specification, pass: repair-round-1. Candidate manual-climate-override-blueprint-r16 revision r16 repairs CodeReviewer REQUEST CHANGES seq12 findings CR-H1..H5/CR-M6..M11/CR-L1..L4 on r15. Verify each disposition in delta findings (fixed-by-claim locations) and review revised spec independently for correctness, consistency, feasibility, contract completeness vs ticket 02 AC-impl-1..5 and preserved r14 design. Read .omp/artifacts/manual-climate-override-blueprint-r15-spec-r16.md (sha256 b5984fb68f2396e619e2737fcb383769f748daed8990e44ca1bb0d232681f12e) and .scratch/manual-climate-override/issues/02-blueprint-implementation.md. Verdict PASS or REQUEST CHANGES at top with findings carrying severity.\n\n```review-read-set\n{\"paths\": [\".omp/artifacts/manual-climate-override-blueprint-r15-spec-r16.md\", \".scratch/manual-climate-override/issues/02-blueprint-implementation.md\"]}\n```",
+   "solutionSpace": "independent specification review; findings only"
+  }
+ ]
+}

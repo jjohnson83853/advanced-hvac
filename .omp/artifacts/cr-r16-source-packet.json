@@ -1,0 +1,53 @@
+{
+ "role": "code-reviewer",
+ "reviewerId": "codereviewer-guard-blueprint-r16",
+ "candidateId": "manual-climate-override-blueprint-r16",
+ "revision": "r16",
+ "authorIds": [
+  "planner:GuardSpecImpl15R16"
+ ],
+ "inputs": [
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/manual-climate-override-blueprint-r15-spec-r16.md",
+   "sha256": "b5984fb68f2396e619e2737fcb383769f748daed8990e44ca1bb0d232681f12e"
+  },
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.scratch/manual-climate-override/issues/02-blueprint-implementation.md",
+   "sha256": "1399333fc56e36aab8d51290541ea0260ad9dbef5e11aed1236b1209e72a5956"
+  }
+ ],
+ "dispatches": [
+  {
+   "name": "CodeReviewGuardBlueprintR16",
+   "agent": "code-reviewer",
+   "reviewerId": "codereviewer-guard-blueprint-r16",
+   "targetCandidateId": "manual-climate-override-blueprint-r16",
+   "targetRevision": "r16",
+   "taskSha256": "f5912cb1d9981e99e2cba0f4dd2128eef9f765c245f9c26777d999a33cebe6af",
+   "instructionsSha256": "f5912cb1d9981e99e2cba0f4dd2128eef9f765c245f9c26777d999a33cebe6af",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-blueprint-r15-spec-r16.md",
+     ".scratch/manual-climate-override/issues/02-blueprint-implementation.md"
+    ]
+   }
+  },
+  {
+   "name": "CriticGuardBlueprintR16",
+   "agent": "critic",
+   "reviewerId": "critic-guard-blueprint-r16",
+   "targetCandidateId": "manual-climate-override-blueprint-r16",
+   "targetRevision": "r16",
+   "taskSha256": "a67c73672922dc2ff42ae683d0675b4e3e154c3a78bd6a6021e9088583b77018",
+   "instructionsSha256": "a67c73672922dc2ff42ae683d0675b4e3e154c3a78bd6a6021e9088583b77018",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-blueprint-r15-spec-r16.md",
+     ".scratch/manual-climate-override/issues/02-blueprint-implementation.md"
+    ]
+   }
+  }
+ ],
+ "invocationId": "ede60e06-9ade-4d91-a40a-3ccdb2c54a60",
+ "output": "**Verdict: REQUEST CHANGES**\nMode: specification repair-round-1 (r15\u2192r16). Reviewed: spec=.omp/artifacts/manual-climate-override-blueprint-r15-spec-r16.md (candidate), ticket=.scratch/manual-climate-override/issues/02-blueprint-implementation.md, delta=.omp/artifacts/manual-climate-override-blueprint-r16-delta.json, r14 design=docs/manual-climate-override-guard-design.md, owner=.omp/artifacts/owner-blueprint-implementation.md. Total 7 (HIGH 2, MEDIUM 2, LOW 3).\n\n**Closure evidence (15 dispositions):** closed H1,H2,H4,H5,M6,M7,M10,M11,L1,L3; H3 closed (residual F4); H4/M6 closed (residual F6); open/partial M8(F1),M9(F3),L2(F5),L4(F2). Positives verified: AD-40 v2 distinct B/V/LE/RB keys, arity table, field-by-field 250<255; derived hold-active sensor; RB reset gate; Core max:50/8; symmetric T9/T10 projections; S5 exactly-one recalc.\n\n**Findings**\n1. [HIGH][contract] AD-46 self-declares owner-accepted narrowing without owner authorization. spec:119,4; ticket AC-impl-5; owner:1; r14 design:1198-1200. Confidence HIGH. Issue: owner artifact records only \"implement the blueprint YAML\"; Requirements says \"no simplification authorized\"; r14 design requires per-entry recirc/safety mappings and multi-target; AD-46 replaces them with flat homogeneous selectors because object-selector acceptance is \"unproven\", then AC22 claims the narrowed form. Fix: obtain recorded owner authorization, or implement/test per-entry object selectors; do not self-authorize.\n2. [HIGH][deviation] AD-41 consumption-time ack does not preserve the no-settle-ack/consume-once invariant; false stand-down window. spec:114,60,120,122. Confidence HIGH. Issue: preserved spec:60 says \"no settle-ack mechanism is adopted\" and \"a consumed identity cannot corroborate any second episode\"; AD-41's precedence overrides only the three ingestion-ack sentences and removes the r14 memory store, while slots carry no consumed marker. A consumed intent/confirm can stand until ack execution/TTL, so a second qualifying episode settling to expected values can be falsely stood down (policy label, no hold). spec:122 names only false-hold; spec:120 accepts an \"attempt-semantics\" false stand-down. AC19 S1-S7 do not test the window. Fix: persist consumed identities in the mirror (or equivalent durable consumed marker), align spec:60/120/122, add AC19 window scenario.\n3. [MEDIUM][oracle] AC18 recalc-script count ambiguous. spec:193,121. Confidence HIGH. Issue: \"recalc-script entity inputs count == 1\" also counts the required register-script entity input; its selector is unspecified. Fix: count by input name or assert both script inputs explicitly.\n4. [MEDIUM][error-path] No ordering/atomicity between mirror write and irreversible side effects. spec:113,114,121. Confidence MEDIUM. Issue: case (a) discards failed-run memory but does not order the mirror write before hold-until commit/ack request/recalc call; a mirror failure after an ack can lose a stand-down (false hold), after a commit can duplicate epochs. Fix: make mirror write+read-back the first persistence step; perform no side effects on failure; or name each loss/recovery.\n5. [LOW][ac-not-falsifiable] AC19 S1 forced tick may not fire a trigger. spec:194. Confidence MEDIUM. Issue: minute time_pattern need not fire at t0+4s, and no run marker is observed; provisional token is from t0. Fix: fire a real trigger/minute boundary and assert last_triggered.\n6. [LOW][traceability] T9 RED still lists T10-owned AC19 oracles. spec:143. Confidence HIGH. Issue: evidence routing says T9 completes on its own files+loader inspection; \"seven AC19 scenario oracles absent\" is T10 evidence. Fix: remove/rephrase.\n7. [LOW][statement-contradiction] Duplicate recalc correlation authority. spec:67,113,117,184. Confidence MEDIUM. Issue: guard-state discharge token and mirror R both carry correlation; reset clears R but not the token; matching uses R with no stated authority. Fix: declare mirror R the sole match authority; refresh token on reset.\n\n**Open questions (not blocking):** same-second RB exclusion (r_reg > RB) also excludes post-restart intents registered in the reset second (fail-safe false-hold; spec:113-114); AC19 S5 \"asserted against the rendered mirror\" timing after discharge (spec:194).\n\n**Limits:** specification mode; no shell/Git/LSP/runtime; digests and Core schema/object-selector acceptance not run; T9-T11 not implemented.\n\n### Recommendation\nREQUEST CHANGES\n"
+}
