@@ -1,0 +1,12 @@
+{
+ "i": "Repair review of guard r14 specification",
+ "context": "{\"instructions\": \"Mode: specification, pass: repair. Candidate manual-climate-override-repair-r14 revision r14. Verify closure of C3-GEN-ID (canonical mint epoch sampling; source .omp/plans/review-outputs/manual-climate-override-repair-r13-critic-r13.md), CR13-N1 (pair grammar impossible states) and CR13-N2 (AC5 M2 wording) from source .omp/plans/review-outputs/manual-climate-override-repair-r13-codereviewer-r13.md, plus seq1-10 lineage non-regression. Independent review for new findings. Suggested reads are starting points. Do not edit files.\\n\\n```review-read-set\\n{\\\"paths\\\":[\\\".omp/artifacts/manual-climate-override-repair-r13-spec-r14.md\\\",\\\".scratch/manual-climate-override/issues/01-guard-architecture.md\\\"]}\\n```\"}",
+ "tasks": [
+  {
+   "name": "CodeReviewGuardR1Repair",
+   "agent": "code-reviewer",
+   "task": "# Target\nCandidate manual-climate-override-repair-r14, revision r14, specification mode, repair pass. Reviewed inputs: .omp/artifacts/manual-climate-override-repair-r13-spec-r14.md (sha256 1ede1240505b372dd970cd02d18ac683ff8d85ef0af465d9675c3b8df173afa1) and ticket .scratch/manual-climate-override/issues/01-guard-architecture.md. Project root /home/opencode/projects/default/advanced-hvac.\n\n# Change\nIndependent repair review only. Verify the three supplied closures with evidence or still open; re-derive the Critic S:102(l)-extension schedule against the repaired single-sample rule; confirm prior closures not regressed. New findings with citations.\n\n# Acceptance\nStandard reviewer output identifying candidate/revision, per-finding dispositions, new findings with severity and source anchors, limits, and a clear recommendation (APPROVE or REQUEST CHANGES). Read-only; no edits.",
+   "solutionSpace": "several design risks remain open; independent assessment required"
+  }
+ ]
+}

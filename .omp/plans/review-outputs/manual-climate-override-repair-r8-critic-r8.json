@@ -1,0 +1,65 @@
+{
+ "role": "critic",
+ "reviewerId": "critic-guard-r1-repair",
+ "candidateId": "manual-climate-override-repair-r8",
+ "revision": "r8",
+ "authorIds": [
+  "planner:AttractiveWallaby",
+  "planner:GuardSpecRepair1",
+  "planner:GuardSpecRepair2",
+  "planner:GuardSpecRepair3",
+  "planner:GuardSpecRepair4",
+  "planner:GuardSpecRepair5",
+  "planner:GuardSpecRepair6",
+  "planner:GuardSpecRepair7",
+  "planner:GuardSpecRepair8"
+ ],
+ "inputs": [
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/manual-climate-override-repair-r7-spec-r8.md",
+   "sha256": "cf347ba38e6cf54d2a11a1db9f75c0ba5d0235c711ab9d3eb2e1faa40b9d402a"
+  },
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.scratch/manual-climate-override/issues/01-guard-architecture.md",
+   "sha256": "804b2cd40cd80a4426b2db834e09a1db533171f7b84350f940e5e2b1d2efd5eb"
+  },
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/manual-climate-override-repair-r6-spec-r7.md",
+   "sha256": "33f91b459481c8efb32f61021077f173d4ec28655475f33eaa1b210018026b08"
+  }
+ ],
+ "dispatches": [
+  {
+   "name": "CodeReviewGuardR1Repair",
+   "agent": "code-reviewer",
+   "reviewerId": "codereviewer-guard-r1-repair",
+   "targetCandidateId": "manual-climate-override-repair-r8",
+   "targetRevision": "r8",
+   "taskSha256": "e139b903b1e34299afac6f95aa0c92dd6e1807c5fcfa8736df947e92d91db9ff",
+   "instructionsSha256": "14bab57ed314e437fe2787f647edf337218ddb3057453073dfbb87d6e556dc7e",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-repair-r7-spec-r8.md",
+     ".scratch/manual-climate-override/issues/01-guard-architecture.md"
+    ]
+   }
+  },
+  {
+   "name": "CriticGuardR1Repair",
+   "agent": "critic",
+   "reviewerId": "critic-guard-r1-repair",
+   "targetCandidateId": "manual-climate-override-repair-r8",
+   "targetRevision": "r8",
+   "taskSha256": "ed018fe11154af7ccd40713f4bcd10711c5961ce24375dfee14cdcdcb08a1b3f",
+   "instructionsSha256": "5baf7d1b5d62ef400918eca567a5cd3c02a992131568ea9f3039d74ef4fd5235",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-repair-r7-spec-r8.md",
+     ".scratch/manual-climate-override/issues/01-guard-architecture.md"
+    ]
+   }
+  }
+ ],
+ "invocationId": "00080ced-0f3c-460f-9866-0d68ca442c9c",
+ "output": "### Verdict\nREVISE\n\nSpec ID: manual-climate-override-repair-r8\nRevision: r8\nFindings by ID: C1, C2, C3\n\nReferences below use **S** = `.omp/artifacts/manual-climate-override-repair-r7-spec-r8.md`.\n\n**C1 \u2014 MAJOR: None-return recovery contradicts unseen-only filtering.**  \nS:37 requires a diff-set attribute returning from None to restart settling. S:81 says a value equal to last-observed \u201cnever\u201d resets settling; None preserves that last-observed value. Schedule: baseline 20 \u2192 21 \u2192 None \u2192 21, with the return discovered periodically. The return requires restarting the blocked timer but fails the unseen-change predicate. Protection can remain provisional indefinitely. Confidence: high for the contract contradiction.  \n**Amendment:** explicitly prioritize None\u2192valid recovery over ordinary duplicate filtering; retain availability state separately from last-valid value. Add an OT11 dropped-return scenario asserting resumed settling without a new last-edit timestamp. This is an adjacent CR7-N1 repair consequence, not recurrence of its original repeated-tick loop.\n\n**C2 \u2014 MAJOR: Slot ownership does not serialize replacement against acknowledgement.**  \nS:52\u201354 permits the registration script to evict/replace an occupied comfort slot while the separate guard records and acknowledges it; S:95 serializes guard events only. With all slots full, guard reads comfort A, safety registration replaces A with B and successfully reads B back, then guard\u2019s old acknowledgement clears B. B\u2019s durable registration is lost; periodic scanning cannot recover an empty slot. Confidence: high that the contract lacks the required exclusion.  \n**Amendment:** serialize the complete fill/eviction/ingest/ack transaction across both actors, or specify an equivalent generation-safe ownership handshake. Add this interleaving and crash-recovery oracle to AC5/OT1. New finding in the CR2-N2 ownership class; reason for earlier omission unknown.\n\n**C3 \u2014 MAJOR: CR3-N5\u2019s documented exception still violates R3/R5.**  \nS:8/10 requires ambiguous attribution to remain unattributed and not be ignored. S:41/98/229 explicitly stands down for an indistinguishable user edit matching a pending intent. Renaming the attribution and documenting the risk does not preserve protection.  \n**Amendment:** require corroboration for stand-down, otherwise retain unattributed protection; alternatively obtain explicit owner confirmation of the changed acceptance contract. Original **CR3-N5** remains unresolved against that invariant despite the accepted naming remedy. Confidence: high. Request coordinator escalation to configured non-OpenAI `spec_critic_escalated`.\n\n**Verified coverage and limits:** CR7-N2\u2013N6 repairs are present; CR7-N1\u2019s ordinary unchanged-tick loop is repaired, subject to C1. Reviewed R\u2192AC\u2192T mapping, lifecycle, negative scenarios, proportional observability exceptions and documentation-only recovery. Compared both recorded CodeReviewer reports and candidate binding. No runtime checks, hash recomputation, mutations or new package imports. This verdict grants no execution approval; affected contracts and evidence require revision before reliance."
+}

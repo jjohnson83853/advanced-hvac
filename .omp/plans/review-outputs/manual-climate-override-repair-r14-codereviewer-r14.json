@@ -1,0 +1,71 @@
+{
+ "role": "code-reviewer",
+ "reviewerId": "codereviewer-guard-r1-repair",
+ "candidateId": "manual-climate-override-repair-r14",
+ "revision": "r14",
+ "authorIds": [
+  "planner:AttractiveWallaby",
+  "planner:GuardSpecRepair1",
+  "planner:GuardSpecRepair2",
+  "planner:GuardSpecRepair3",
+  "planner:GuardSpecRepair4",
+  "planner:GuardSpecRepair5",
+  "planner:GuardSpecRepair6",
+  "planner:GuardSpecRepair7",
+  "planner:GuardSpecRepair8",
+  "planner:GuardSpecRepair9",
+  "planner:GuardSpecRepair10",
+  "planner:GuardSpecRepair11",
+  "planner:GuardSpecRepair12",
+  "planner:GuardSpecRepair13",
+  "planner:GuardSpecRepair14"
+ ],
+ "inputs": [
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/manual-climate-override-repair-r13-spec-r14.md",
+   "sha256": "1ede1240505b372dd970cd02d18ac683ff8d85ef0af465d9675c3b8df173afa1"
+  },
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.scratch/manual-climate-override/issues/01-guard-architecture.md",
+   "sha256": "804b2cd40cd80a4426b2db834e09a1db533171f7b84350f940e5e2b1d2efd5eb"
+  },
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/manual-climate-override-repair-r12-spec-r13.md",
+   "sha256": "8621dfbebd45d64dc178bc84bf4f2bc261ca0f3ef940f4e641b45c8517672f8f"
+  }
+ ],
+ "dispatches": [
+  {
+   "name": "CodeReviewGuardR1Repair",
+   "agent": "code-reviewer",
+   "reviewerId": "codereviewer-guard-r1-repair",
+   "targetCandidateId": "manual-climate-override-repair-r14",
+   "targetRevision": "r14",
+   "taskSha256": "1af0f2c8e34e03b7442ede8fa95d87630bfe4954b5d83fc5d463bdd2dd6654ae",
+   "instructionsSha256": "f17efbf9cf9c435362466141dedd9d3c138c3ee73b513d09a73e4a879470b6d9",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-repair-r13-spec-r14.md",
+     ".scratch/manual-climate-override/issues/01-guard-architecture.md"
+    ]
+   }
+  },
+  {
+   "name": "CriticGuardR1Repair",
+   "agent": "critic",
+   "reviewerId": "critic-guard-r1-repair",
+   "targetCandidateId": "manual-climate-override-repair-r14",
+   "targetRevision": "r14",
+   "taskSha256": "f283f810e03a7863c0a68db9e730f4238adb48a53506a7270a4d0725da787f8e",
+   "instructionsSha256": "7a1261346d44dc1ed3df2c2f5dae2447f5ddd69c3afb696cb446b90da7285a69",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-repair-r13-spec-r14.md",
+     ".scratch/manual-climate-override/issues/01-guard-architecture.md"
+    ]
+   }
+  }
+ ],
+ "invocationId": "7e77dc81-972b-4c48-8319-9658b5b704b6",
+ "output": "## Code Review Summary\n\n**Candidate:** `.omp/artifacts/manual-climate-override-repair-r13-spec-r14.md` (delta candidateId `manual-climate-override-repair-r13`, revision r14; assignment target \"\u2026-r14\"). **Mode:** specification, repair pass.\n**Files reviewed:** 5 \u2014 spec r14 (sha256 `1ede1240\u2026` supplied, not recomputed), ticket `01-guard-architecture.md`, delta `\u2026-r14.json`, Critic r13, CodeReviewer r13. Read-only; no lint/tests.\n**Total issues:** 2 (CRITICAL 0, HIGH 0, MEDIUM 0, LOW 2).\n\n### Dispositions\n- **C3-GEN-ID CLOSED.** :57 samples one immutable E at run start, before dedup scan and seq persistence; E binds dedup expiry, candidate r_reg, M1/M2, pair update, intent r, fresh-mint return; no later clock re-read may influence a mint decision/persisted field; dedup-hit/seq-failure/M1/M2-rejection discard E and retries re-sample. Re-derived (l): A=(w,k,7,S), pair `S:7`, seq=6; clock crossing during seq write \u2192 E=S, same-epoch M2 rejects (pair stays `S:maxg`, never `(S+1):g_A`); crossing before sample \u2192 E=S+1, r\u2260r_A, orphan mismatch; backward E<epoch rejects any mint. Proof :56 is canonical-E and valid. Fixtures :102(l), :109(c)-(c3), :124, :126.\n- **CR13-N1 CLOSED.** :56/:86/:164 make the pair grammar total: `epoch>0 iff maxg>0`; empty and `0:0` are the only zero-history values; `0:5`/`5:0` are unparseable at probe and mint/confirm parse-checks, never a pass disabling M2. Rows :109, :121, :125, :248-250.\n- **CR13-N2 CLOSED.** :160 restates M2 as `E == recorded epoch && candidate g <= maxg`, or `E < recorded epoch`, matching :57; no ambiguous \"pair epoch maxg\" normative phrase remains.\n- **Prior closures not regressed:** CR12-N1 (:56,:160 21-char/O(1) bound), CR12-N2 (:86,:219), CR12-N3 (:52,:58,:220), C1/C2 (:37-38,:53,:61), CR9-N2/CR10-N1/CR10-N2/CR11-N1 (:43,:58-61,:109).\n\n### Issues\n[LOW][undefined-term/traceability] AC9/T3 reset precondition narrower than design\nFile: `.omp/artifacts/manual-climate-override-repair-r13-spec-r14.md:164` (also :121)\nID: CR14-N1 (new; pre-existing, not r14-introduced)\nConfidence: HIGH (text), LOW (consequence)\nIssue: AC9 requires reset \"only when now exceeds recorded epoch+TTL with all slots empty/expired\", but :86 additionally requires the no-readable-epoch fallback (\"every slot-standing r+TTL\") and \"no live pending intent or buffered orphan within TTL\". For unparseable content \u2014 the reset's trigger \u2014 the recorded epoch may not be readable, so AC9 gives no horizon, and T3 omits the orphan/pending conjunct; an implementation/operator following AC9 alone could surrender M2 history with a live orphan.\nFix: mirror :86's full precondition into :164/:121 and add a T8 traceability check.\n\n[LOW][statement-contradiction/wording] :57 \"r_reg returned in the pass\" is false for dedup hits\nFile: `.omp/artifacts/manual-climate-override-repair-r13-spec-r14.md:57`\nID: CR14-N2 (new)\nConfidence: HIGH (text), LOW (consequence)\nIssue: :57 lists E as \"the r_reg returned in the pass\", then states a dedup hit returns the standing stamp; a caller using E on a hit would confirm a non-matching r (confirm rejected \u2192 false-hold, fail-safe). AC5 and the register-pass clause are correct.\nFix: scope the phrase to fresh mints (\"the r_reg returned by a fresh mint's pass\").\n\n### Open Questions\nNone. AD-32 (:213) and AD-37 (:218) retain historical \"now\" wording; with E defined as the run's sole script-now they remain consistent, and T8's audit list (:126) targets normative rows, not ADs. Not counted as findings.\n\n### Positive Observations\n- Root-invariant repair, not a symptom patch; the :248 W09E walk is specific (producers, discard paths, crash branches) and includes the own-confirm positive control.\n- Failure directions are honest: clock regression, E-discard and reset surrender are named and bounded.\n\n**Limits:** read-only; no shell/Git, so no lint, no test execution, no sha256 recomputation or byte-level diff; unchanged-section hashes taken from the delta; long lines reviewed via raw ranges (some grep columns truncated). No HA runtime inspection.\n\n### Recommendation\nAPPROVE"
+}

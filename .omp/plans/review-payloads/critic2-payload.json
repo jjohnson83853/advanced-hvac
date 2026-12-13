@@ -1,0 +1,12 @@
+{
+ "i": "Critic review of guard r14 specification",
+ "context": "{\"instructions\": \"Mode: specification, pass: repair. Candidate manual-climate-override-repair-r14 revision r14 (Critic gate). Assess C3-GEN-ID canonical-epoch repair plus CR13-N1/N2 against R3/R5, traceability, tests, feasibility, safety, observability, rollback. Suggested reads are starting points. Do not edit files.\\n\\n```review-read-set\\n{\\\"paths\\\":[\\\".omp/artifacts/manual-climate-override-repair-r13-spec-r14.md\\\",\\\".scratch/manual-climate-override/issues/01-guard-architecture.md\\\"]}\\n```\"}",
+ "tasks": [
+  {
+   "name": "CriticGuardR1Repair",
+   "agent": "critic",
+   "task": "# Target\nCandidate manual-climate-override-repair-r14, revision r14, specification mode, Critic gate. Reviewed inputs: .omp/artifacts/manual-climate-override-repair-r13-spec-r14.md (sha256 1ede1240505b372dd970cd02d18ac683ff8d85ef0af465d9675c3b8df173afa1) and ticket .scratch/manual-climate-override/issues/01-guard-architecture.md. Project root /home/opencode/projects/default/advanced-hvac.\n\n# Change\nIndependent Critic review only. Verify C3-GEN-ID sampling counterexample is closed for every clock interleaving around seq persistence and the single sample; CR13-N1/N2 closures hold; traceability/test adequacy/scope; new findings with citations.\n\n# Acceptance\nCritic output identifying candidate/revision, gate verdict (PASS or REQUEST CHANGES), findings with severity and source anchors, limits. Read-only; no edits.",
+   "solutionSpace": "several design risks remain open; independent assessment required"
+  }
+ ]
+}

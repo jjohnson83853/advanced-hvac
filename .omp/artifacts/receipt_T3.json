@@ -1,0 +1,40 @@
+{
+  "task_id": "T3",
+  "status": "COMPLETED",
+  "feature": "manual-climate-override",
+  "revision": "r14",
+  "specSha256": "1ede1240505b372dd970cd02d18ac683ff8d85ef0af465d9675c3b8df173afa1",
+  "artifact_receipt": "docs/manual-climate-override-design/sections/vacancy-helpers-ui.md",
+  "telemetry_ref": null,
+  "error_code": null,
+  "fragmentBytes": 19518,
+  "fragmentSha256": "e67a4ce424a2485f728df345e5fa59f881374564003a1f7c7ac41d4dd874758d",
+  "acceptanceCovered": [
+    "AC7",
+    "AC9"
+  ],
+  "checks": [
+    {
+      "name": "RED fragment absent + 19 T3 terms missing pre-write",
+      "exitCode": 1,
+      "result": "pass RED confirmed"
+    },
+    {
+      "name": "post-write term checks 46 terms",
+      "exitCode": 0,
+      "result": "pass missing=0"
+    },
+    {
+      "name": "spec sha unchanged",
+      "exitCode": 0,
+      "result": "pass"
+    },
+    {
+      "name": "forbidden implementation/deployment/live-proof scan",
+      "exitCode": 0,
+      "result": "pass only negated disclaimer"
+    }
+  ],
+  "summary": "T3 done: non-normative vacancy-helpers-ui fragment covering AC7 domain table/resync-incl-avail and AC9 helper/script table, CR3-N1 min0/max255 YAML+UI+table, >100 probe nonce, generation-seq 10-digit/exhaustion/normalization, generation-highwater iff rows + full operator-reset precondition, script sole-writer, CR12-N3 seq-failure, probe discipline, helper-failure mirror. No implementation/deployment/live-proof claims.",
+  "blockers": []
+}

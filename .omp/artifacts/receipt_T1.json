@@ -1,0 +1,22 @@
+{
+  "task_id": "T1",
+  "status": "COMPLETED",
+  "feature": "manual-climate-override",
+  "revision": "r14",
+  "specSha256": "1ede1240505b372dd970cd02d18ac683ff8d85ef0af465d9675c3b8df173afa1",
+  "artifact_receipt": "docs/manual-climate-override-design/sections/classification-and-registration.md",
+  "telemetry_ref": null,
+  "error_code": null,
+  "fragmentBytes": 28183,
+  "fragmentSha256": "13743fc1a5c144387eedc97e96cd546482d0baaaa94ffb2baf0d7aceb82ce8cf",
+  "acceptanceCovered": ["AC1", "AC2", "AC3", "AC5"],
+  "checks": [
+    {"name": "RED fragment absent + 44 T1 terms missing pre-write", "exitCode": 1, "result": "pass RED confirmed"},
+    {"name": "post-write term checks 44 terms", "exitCode": 0, "result": "pass missing=0"},
+    {"name": "extra anchors iff rows/21chars/9999999999/canonical-E/consumed-window", "exitCode": 0, "result": "pass"},
+    {"name": "spec sha unchanged", "exitCode": 0, "result": "pass"},
+    {"name": "forbidden implementation/deployment/live-proof scan", "exitCode": 0, "result": "pass no hits"}
+  ],
+  "summary": "T1 done: non-normative classification-and-registration fragment (28183B) covering episode diff-set, None/avail/L + C1 recovery, trajectory, tentative-vs-committed attribution, rule-0/rule-1 tolerances + quadruple-gated stand-down labels, C2 serialized ack protocol, quadruple corroboration + orphan/TTL, 8-slot g/rr budget, pair-only generation-highwater at canonical epoch E (21 chars, epoch>0 iff maxg>0, confirm/ack never write), M1/M2 scan incl clock-crossing branches, seq write/read-back before scan/fill with E sampled once and discarded on seq failure, canonical serialization, read-back failure, writer sequence with returned-(g,r_reg=E), snapshot read-back, TTL, consume-once, CR10-N1/CR11-N1 dedup, CR3-N1/N3. No implementation/deployment/live claims. No other files changed.",
+  "blockers": []
+}

@@ -1,0 +1,66 @@
+{
+ "role": "code-reviewer",
+ "reviewerId": "codereviewer-guard-r1-repair",
+ "candidateId": "manual-climate-override-repair-r9",
+ "revision": "r9",
+ "authorIds": [
+  "planner:AttractiveWallaby",
+  "planner:GuardSpecRepair1",
+  "planner:GuardSpecRepair2",
+  "planner:GuardSpecRepair3",
+  "planner:GuardSpecRepair4",
+  "planner:GuardSpecRepair5",
+  "planner:GuardSpecRepair6",
+  "planner:GuardSpecRepair7",
+  "planner:GuardSpecRepair8",
+  "planner:GuardSpecRepair9"
+ ],
+ "inputs": [
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/manual-climate-override-repair-r8-spec-r9.md",
+   "sha256": "ff5106c9b9432b825f6811180cfd8895912903dace0ebdfd3c9baf64ec42990a"
+  },
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.scratch/manual-climate-override/issues/01-guard-architecture.md",
+   "sha256": "804b2cd40cd80a4426b2db834e09a1db533171f7b84350f940e5e2b1d2efd5eb"
+  },
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/manual-climate-override-repair-r7-spec-r8.md",
+   "sha256": "cf347ba38e6cf54d2a11a1db9f75c0ba5d0235c711ab9d3eb2e1faa40b9d402a"
+  }
+ ],
+ "dispatches": [
+  {
+   "name": "CodeReviewGuardR1Repair",
+   "agent": "code-reviewer",
+   "reviewerId": "codereviewer-guard-r1-repair",
+   "targetCandidateId": "manual-climate-override-repair-r9",
+   "targetRevision": "r9",
+   "taskSha256": "cd385c50bfd9712353fe2e1e0e234bea9cf38546a6efb8b4e40ce39eb7b2a827",
+   "instructionsSha256": "86d2be25a6d2155492fb7059a41feb88dad761179f973781883ec266bbe372eb",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-repair-r8-spec-r9.md",
+     ".scratch/manual-climate-override/issues/01-guard-architecture.md"
+    ]
+   }
+  },
+  {
+   "name": "CriticGuardR1Repair",
+   "agent": "critic",
+   "reviewerId": "critic-guard-r1-repair",
+   "targetCandidateId": "manual-climate-override-repair-r9",
+   "targetRevision": "r9",
+   "taskSha256": "e2dc6b07c0ba1e68a54b8ce42b0ea29dbaac84e8cec1f01b561e49e10b5fe45d",
+   "instructionsSha256": "fe7c27628ff1833d8897c4a23a514f5aa863231e6714ca2010b68f15367ec674",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-repair-r8-spec-r9.md",
+     ".scratch/manual-climate-override/issues/01-guard-architecture.md"
+    ]
+   }
+  }
+ ],
+ "invocationId": "8fbe2007-4109-4b8f-be97-5db9dbb5e293",
+ "output": "## Code Review Summary\n\n**Candidate:** manual-climate-override-repair-r9 (revision r9) \u2014 specification mode, repair pass. Inputs: spec sha256 `ff5106\u2026` and ticket 01. Read-only.\n\n### Dispositions\n- **C1 CLOSED** (HIGH). L37 separates per-attribute `avail` from last-valid L and blocks settle only for diff-set None; L38\u201339 defines RECOVERY precedence over unseen/duplicate filtering, restarting settle once, preserving last-edit iff returned==L, and exiting the diff set iff returned==B. Oracles: OT11 L105 (dropped-return), AC2 L152, AC8 L158.\n- **C2 CLOSED** (HIGH). L50\u201358 makes the register script sole slot mutator in queued serial runs and the guard sole ack requester with execution-time exact-payload generation recheck; both queue orders and four crash bounds are specified; OT1 L105 covers interleaving in both orders plus pre-ack/post-ack crash; AC5 L155.\n- **C3 CLOSED** (HIGH). R3 L8 requires corroboration; rules 0/1 L41\u201342 gate stand-down on a confirm ingested pre-settle within the original TTL; L43 defines confirm/orphan semantics; uncorroborated matches fall to rule 4 unattributed (L46); AD-28 L204; AC3 L153, OT1/OT3 L105. The CR3-N5 exception is removed, not renamed.\n- **CR8-N1 CLOSED.** AC8 Test L158 now cites OT11.\n- **CR8-N2 CLOSED.** Status L142, evidence L197/204\u2013206 and critic L229\u2013238 describe r9; AD-26 explicitly marked superseded (L202); no stale unresolved claims remain (L238).\n- **Lineage:** no regression found. CR7-N1 L38/85, N2 L55, N3 L96, N4 L154, N5 L53, N6 L162 present; CR3 set present (N1 L53/83, N2 L85, N3 L41\u201342, N4 L60\u201367, N6 L89); only the intended CR3-N5 remedy supersession.\n\n### By Severity\nCRITICAL 0 \u00b7 HIGH 0 \u00b7 MEDIUM 0 \u00b7 LOW 2.\n\n### Issues\n[LOW][test-binding] Two C2 crash bounds lack oracles.\nFile: spec L58, L105. Confidence HIGH.\nIssue: bounds (ii) mid-ack-run and (iv) mid-fill-run are specified at L58, but the OT1 rows at L105 cover only (i) pre-ack and (iii) post-ack. AC5 L155's \"crash oracles\" cannot exercise two stated safe-degradation paths.\nFix: add explicit OT1 rows for both.\n\n[LOW][test-binding] Orphan/pre-episode confirm timing unexercised.\nFile: spec L43, L57, L105. Confidence MEDIUM.\nIssue: C3 relies on pre-episode confirm and orphan buffering for corroboration, but OT1 lists only corroborated/uncorroborated variants; no row asserts orphan-then-intent application or discard at TTL.\nFix: add an orphan-confirm OT1 row asserting buffered apply within TTL and discard after.\n\n### Open Questions\n- [LOW] Vacancy/None return (L75) vs recovery rules (L37\u201338) vs \"first valid observation after \u2026 unavailable period establishes baseline\" (L49): an `L!=B`, `avail=false`, no-episode return==L matches no explicit transition case, so a stale baseline could later enter an episode. Pre-existing, not an r9 regression; confidence LOW.\n- delta-r9 `priorRevision` points at `.omp/plans/manual-climate-override-spec-r1.md`, not the r8 candidate artifact; likely harness convention, not assessed (delta outside the reviewed read-set).\n\n### Positive Observations\n- Narrow, cross-section-consistent repair: each accepted finding gained a normative clause and a planned oracle.\n- Corroboration closes the R3/R5 ambiguity without claiming identity proof; attempt semantics and the false-hold cost are named.\n- The serialization argument addresses the original cross-actor ack race in both queue orders, with bounded fail-safe crash losses.\n\n### Limits\nSupplied digest not recomputed; no lint/tests/runtime or HA Core re-inspection; unchanged sections not re-derived; delta consulted only for cross-check.\n\n### Recommendation\nAPPROVE"
+}

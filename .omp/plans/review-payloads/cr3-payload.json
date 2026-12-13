@@ -1,0 +1,12 @@
+{
+ "i": "Repair review of guard r6 specification",
+ "context": "{\"instructions\": \"Mode: specification, pass: repair. Candidate manual-climate-override-repair-r6 revision r6. Verify closure of seq3 findings CR3-N1..N6 (source .omp/plans/review-outputs/manual-climate-override-repair-r5-codereviewer-r5.md) and seq1/seq2 lineage; independent review for new findings. Suggested reads are starting points. Do not edit files.\\n\\n```review-read-set\\n{\\\"paths\\\":[\\\".omp/artifacts/manual-climate-override-repair-r5-spec-r6.md\\\",\\\".scratch/manual-climate-override/issues/01-guard-architecture.md\\\"]}\\n```\"}",
+ "tasks": [
+  {
+   "name": "CodeReviewGuardR1Repair",
+   "agent": "code-reviewer",
+   "task": "# Target\nCandidate manual-climate-override-repair-r6, revision r6, specification mode, repair pass. Reviewed inputs: .omp/artifacts/manual-climate-override-repair-r5-spec-r6.md (sha256 3411ab574d81789751e1b37974e2e7cfd65839bab0aa38d3f0a2d8efbbcd47fa) and ticket .scratch/manual-climate-override/issues/01-guard-architecture.md. Project root /home/opencode/projects/default/advanced-hvac.\n\n# Change\nIndependent repair review only. Verify CR3-N1..N6 closures with evidence or still open; confirm seq1/seq2 closures (CR2-N1 re-opened as CR3-N1) not regressed. Independently assess completeness, feasibility, lifecycle/safety/release ordering, recirculation surface, observability, test adequacy; new findings with citations.\n\n# Acceptance\nStandard reviewer output identifying candidate/revision, per-finding dispositions, new findings with severity and source anchors, limits, and a clear recommendation (APPROVE or REQUEST CHANGES). Read-only; no edits.",
+   "solutionSpace": "several design risks remain open; independent assessment required"
+  }
+ ]
+}

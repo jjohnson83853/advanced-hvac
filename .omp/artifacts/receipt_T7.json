@@ -1,0 +1,21 @@
+{
+  "task_id": "T7",
+  "status": "COMPLETED",
+  "feature": "manual-climate-override",
+  "revision": "r14",
+  "specSha256": "1ede1240505b372dd970cd02d18ac683ff8d85ef0af465d9675c3b8df173afa1",
+  "artifact_receipt": "docs/manual-climate-override-design/sections/observability.md",
+  "telemetry_ref": null,
+  "error_code": null,
+  "fragmentBytes": 19996,
+  "fragmentSha256": "ab02a0563c94168959f0cd79c7dcef9409951fd015c5e077b6f0ef55fad3d3ad",
+  "acceptanceCovered": ["AC17"],
+  "checks": [
+    {"name": "RED fragment absent + event-schema terms missing pre-write", "exitCode": 1, "result": "pass RED confirmed"},
+    {"name": "post-write term checks 50 terms", "exitCode": 0, "result": "pass missing=0"},
+    {"name": "spec sha unchanged", "exitCode": 0, "result": "pass"},
+    {"name": "forbidden implementation/deployment/live-proof scan", "exitCode": 0, "result": "pass no hits"}
+  ],
+  "summary": "T7 done: non-normative observability fragment (19996B) covering s7 logging schema/privacy, classification/eligibility+corroboration events, slot ack-request/ack-superseded, same-quadruple confirm corroborated, confirm-generation-rejected (stale-rr/consumed/non-canonical), duplicate-generation-rejected M1/M2 at canonical epoch E incl same-second r_B==r_A, generation-highwater-rejected parse/write iff rejects with no overflow-by-count event, generation-seq-write-failed E-discard, probe errors (empty/0:0 pass no-event; 0:5/5:0 reject; 5:1 pass; exhausted; seq-normalized; length), dedup consumed-window, uncorroborated-match, orphan buffered/applied/discarded-at-TTL, overflow/eviction, read-back mismatch, recalc correlation/timeout/stale/result-open-episode, periodic recovery (re-diff/slot-scan re-ack/orphan sweep), expiry-during-episode/supersede, safety-subset, startup-release/protection-ended, helper-failure, severities + Loki/Prometheus/tracing/operations justified exceptions. No implementation/deployment/live-proof claims.",
+  "blockers": []
+}

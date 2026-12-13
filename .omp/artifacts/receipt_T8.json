@@ -1,0 +1,23 @@
+{
+  "task_id": "T8",
+  "status": "COMPLETED",
+  "feature": "manual-climate-override",
+  "revision": "r14",
+  "specSha256": "1ede1240505b372dd970cd02d18ac683ff8d85ef0af465d9675c3b8df173afa1",
+  "artifact_receipt": "docs/manual-climate-override-guard-design.md",
+  "telemetry_ref": null,
+  "error_code": null,
+  "assembledBytes": 161879,
+  "assembledSha256": "f5427078c0427cd9f11f252d8ef75da4d6b534b3075b93923e311aa0c8db385b",
+  "acceptanceCovered": ["AC15", "AC16"],
+  "checks": [
+    {"name": "RED assembled absent + rationale/traceability/exclusion absent pre-assembly", "exitCode": 1, "result": "pass RED confirmed (test ! -e exit0 absent; grep sections exit2)"},
+    {"name": "RED canonical-E/pair-grammar audit pre-assembly (spec AC3/AC5/T1/T6 + fragments)", "exitCode": 0, "result": "pass E bound candidate r_reg/M2/pair/intent r/return; AC5 M2 canonical-E restatement present; no now-based mint clause (sole script-now = AD-38 operator reset, recorded observation)"},
+    {"name": "GREEN 7 fragments verbatim in assembled note + fragment sha unchanged", "exitCode": 0, "result": "pass all verbatim; sha256sum -c OK pre/post"},
+    {"name": "GREEN rationale/traceability(R->AC->T)/exclusion sections + pair rows 0:0 pass/0:5 reject/5:0 reject/5:1 pass", "exitCode": 0, "result": "pass counts 0:5=11 5:0=11 5:1=8 in assembled"},
+    {"name": "exclusion scan no implementation/deployment/inventory/physical-proof claims; future-scenario marking preserved", "exitCode": 0, "result": "pass"},
+    {"name": "spec sha unchanged; spec-lint strict planned coordinator-stage (not claimed run)", "exitCode": 0, "result": "pass sha 1ede1240... unchanged"}
+  ],
+  "summary": "T8 done: assembled docs/manual-climate-override-guard-design.md (161879B) = header (non-normative, spec r14 citation) + 7 fragments verbatim in order + architecture rationale (cooperative vs full controller vs context-only, traced spec Selected approach/R1/R3/R5) + traceability audit (R->AC->T table, no-fragment-semantics, canonical-E pass incl AC5 restatement, pair-grammar iff pass) + exclusion audit (no impl/deploy/inventory/proof; future marking preserved). No semantics originated; sole script-now observation (AD-38 reset) is not a mint clause, not a blocker. Blockers: none.",
+  "blockers": []
+}

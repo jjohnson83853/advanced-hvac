@@ -1,0 +1,64 @@
+{
+ "role": "code-reviewer",
+ "reviewerId": "codereviewer-guard-r1-repair",
+ "candidateId": "manual-climate-override-repair-r7",
+ "revision": "r7",
+ "authorIds": [
+  "planner:AttractiveWallaby",
+  "planner:GuardSpecRepair1",
+  "planner:GuardSpecRepair2",
+  "planner:GuardSpecRepair3",
+  "planner:GuardSpecRepair4",
+  "planner:GuardSpecRepair5",
+  "planner:GuardSpecRepair6",
+  "planner:GuardSpecRepair7"
+ ],
+ "inputs": [
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/manual-climate-override-repair-r6-spec-r7.md",
+   "sha256": "33f91b459481c8efb32f61021077f173d4ec28655475f33eaa1b210018026b08"
+  },
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.scratch/manual-climate-override/issues/01-guard-architecture.md",
+   "sha256": "804b2cd40cd80a4426b2db834e09a1db533171f7b84350f940e5e2b1d2efd5eb"
+  },
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/manual-climate-override-repair-r5-spec-r6.md",
+   "sha256": "3411ab574d81789751e1b37974e2e7cfd65839bab0aa38d3f0a2d8efbbcd47fa"
+  }
+ ],
+ "dispatches": [
+  {
+   "name": "CodeReviewGuardR1Repair",
+   "agent": "code-reviewer",
+   "reviewerId": "codereviewer-guard-r1-repair",
+   "targetCandidateId": "manual-climate-override-repair-r7",
+   "targetRevision": "r7",
+   "taskSha256": "f90e0c70b9667c533ff09c3db862f4aff4b4de4d01da95be918d199db58c77a1",
+   "instructionsSha256": "4745bed2e8600c2a91c5eff9546bb5c8a8fb808f642e9cdf3c4660b678b00fa3",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-repair-r6-spec-r7.md",
+     ".scratch/manual-climate-override/issues/01-guard-architecture.md"
+    ]
+   }
+  },
+  {
+   "name": "CriticGuardR1Repair",
+   "agent": "critic",
+   "reviewerId": "critic-guard-r1-repair",
+   "targetCandidateId": "manual-climate-override-repair-r7",
+   "targetRevision": "r7",
+   "taskSha256": "f83efcbd0ec8be1051e7a09db5c6fe0731c1cacfa9147c09792d545c4f1cc355",
+   "instructionsSha256": "6c5039e97aa5a2d1894f63f28a70bcd310d3fca55b9eb2e7551bf1fdec76ec91",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-repair-r6-spec-r7.md",
+     ".scratch/manual-climate-override/issues/01-guard-architecture.md"
+    ]
+   }
+  }
+ ],
+ "invocationId": "0f3138a3-2884-4e21-8437-280910709c97",
+ "output": "## Code Review Summary\nCandidate manual-climate-override-repair-r6, rev r7; specification mode, repair pass. Inputs: spec-r7 (sha supplied, not recomputed), ticket 01, delta-r7. Read-only.\n\n### Dispositions\nCR3-N1 CLOSED \u2014 S:50/52/73/79/101/111/113: min/max config (YAML+UI+table), script-fill and snapshot read-back incl ack-race, >100 probe nonce, writer-detectable; AD-23.\nCR3-N2 CLOSED \u2014 S:81 baseline re-diff + un-acked slot scan; S:98 ordering; AC8/T2/T6. Consequence defect CR7-N1.\nCR3-N3 CLOSED \u2014 S:40/41 declared-at-baseline tolerance; S:50/53/92/95; AD-24; OT1/OT8.\nCR3-N4 CLOSED \u2014 S:59 orthogonal tokens; S:61/63 expiry targets; S:64 result-ok-open; S:95(e)(f); AD-25.\nCR3-N5 CLOSED (accepted remedy) \u2014 S:41 qualified consistency label; S:98 coincidence named; AD-26; R5 residual Open Question.\nCR3-N6 CLOSED \u2014 S:84 disabled=unknown/never all-off; S:101 OT10; AD-27.\nseq1/seq2 no regression \u2014 delta marks requirements/design/tasks/evidence/observability unchanged; CR2-N2/N4-N11 and seq1 H1/H3/H5/H6 mechanisms present. r7 AC changes confined to AC4/6/10-14/16.\n\n### Issues\n[HIGH][correctness] Periodic re-diff resets settle without new change \u2014 S:81 (S:31 settle 5-120; S:36 diff/baseline). ID CR7-N1. Confidence HIGH.\nClause re-diffs \"vs current known-valid baseline ... updates last-edit, resets settle\" even with an episode open. Current still differs from episode-start baseline, so every periodic re-joins the same diff and resets settle. With settle > periodic (settle up to 120s, periodic 60s default) settle never completes: suppression persists, no committed deadline. Fix: compare to per-attribute last-observed (unseen changes only) or skip attributes already in the episode diff set; never reset settle/last-edit for represented diffs.\n\n[MEDIUM][contract] Writer order bypasses hold check \u2014 S:53 vs S:55. ID CR7-N2. Confidence HIGH. Step (4) \"calls climate service and, comfort, reads hold-active\" contradicts S:55 \"read hold-active, write only if off\". Fix: read first; comfort writes only if off; safety never reads.\n\n[MEDIUM][spec] AC14 parity overclaims \u2014 S:160 vs S:92/98. ID CR7-N3. Confidence HIGH. AC14 demands identical C/F outcomes; S:92/98 admit coarse-intermediate rounding -> unattributed fail-safe. OT12 (OT2/OT4 only) cannot prove parity. Fix: qualify to exact-representable scenarios; add exception/oracle.\n\n[LOW][test-adequacy] CR3-N1 ack-race untested \u2014 S:52/101/225. ID CR7-N5. Confidence HIGH. Matrix has exact-fill/max100 rows only; empty-slot+snapshot(k,r) pass and snapshot-mismatch retry lack oracles. Fix: add OT1 rows.\n\n[LOW][wording] AC4 +120m not default-qualified (S:150 vs S:31); AC16 says \"Test:\" for inspection (S:162). IDs CR7-N4/N6. Confidence HIGH.\n\n### Open Questions\n[R5, LOW] CR3-N5 coincidence stands down and persists \"policy-intent-matched\" (S:41/98), though ticket R5 requires ambiguous => unattributed, never policy. Accepted remedy; consider \"intent-matched-unverified\".\n\n### Positive Observations\nCR3-N1 is end-to-end (config, two read-backs, probe, oracle); CR3-N4 token orthogonality defines expiry/result targets; r7 stayed within declared AC scope; observability covers new paths.\n\n### Limits\nNo lint/test/runtime; supplied sha not recomputed; delta hashes trusted; HA Core behavior from prior reviewer evidence only.\n\n### Recommendation\nREQUEST CHANGES"
+}

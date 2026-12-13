@@ -1,0 +1,1398 @@
+{
+  "schemaVersion": 2,
+  "feature": "manual-climate-override",
+  "revision": "r14",
+  "projectRoot": "/home/opencode/projects/default/advanced-hvac",
+  "spec": {
+    "path": "/home/opencode/projects/default/advanced-hvac/.omp/plans/manual-climate-override-spec-r1.md",
+    "sha256": "1ede1240505b372dd970cd02d18ac683ff8d85ef0af465d9675c3b8df173afa1",
+    "sectionBindings": {
+      "requirements": {
+        "revision": "r14",
+        "sha256": "f180c43fe4728cd9ca9a965202324af3731cfdfbfb6db01c79328d2fa632929e"
+      },
+      "design": {
+        "revision": "r14",
+        "sha256": "c2c42de8b2731f8ae797fac9a817cf5237476e83df9a739bb8c9a1042c929833"
+      },
+      "tasks": {
+        "revision": "r14",
+        "sha256": "a057a211aa94705298fab80ef7bd308e7e2bbb0caf93e79fb5e9234bf3b9772e"
+      },
+      "envelope": {
+        "revision": "r14",
+        "sha256": "de53d957586a27660b1388b7e1112596a1adf2c84ed02b983ee590c11569f3b9"
+      }
+    }
+  },
+  "packet": {
+    "digest": "fe4d8aa8f591fb430ab4ad21f77a1358ec7a709d30a0a73c66bc6c1f4750f93c",
+    "branches": [
+      {
+        "id": "main",
+        "answerIds": [],
+        "taskIds": [
+          "T1",
+          "T2",
+          "T3",
+          "T4",
+          "T5",
+          "T6",
+          "T7",
+          "T8",
+          "TR1",
+          "TR2"
+        ],
+        "envelopeId": "env-manual-climate-override-planning",
+        "sectionBindings": {
+          "requirements": {
+            "revision": "r14",
+            "sha256": "f180c43fe4728cd9ca9a965202324af3731cfdfbfb6db01c79328d2fa632929e"
+          },
+          "design": {
+            "revision": "r14",
+            "sha256": "c2c42de8b2731f8ae797fac9a817cf5237476e83df9a739bb8c9a1042c929833"
+          },
+          "tasks": {
+            "revision": "r14",
+            "sha256": "a057a211aa94705298fab80ef7bd308e7e2bbb0caf93e79fb5e9234bf3b9772e"
+          },
+          "envelope": {
+            "revision": "r14",
+            "sha256": "de53d957586a27660b1388b7e1112596a1adf2c84ed02b983ee590c11569f3b9"
+          }
+        }
+      }
+    ],
+    "selectedBranchId": "main"
+  },
+  "actors": {
+    "plannerId": "planner",
+    "implementerIds": [
+      "engineer"
+    ]
+  },
+  "requirements": [
+    {
+      "id": "R1"
+    },
+    {
+      "id": "R2"
+    },
+    {
+      "id": "R3"
+    },
+    {
+      "id": "R4"
+    },
+    {
+      "id": "R5"
+    },
+    {
+      "id": "R6"
+    },
+    {
+      "id": "R7"
+    },
+    {
+      "id": "R8"
+    },
+    {
+      "id": "R9"
+    },
+    {
+      "id": "R10"
+    },
+    {
+      "id": "R11"
+    },
+    {
+      "id": "R12"
+    },
+    {
+      "id": "R13"
+    },
+    {
+      "id": "R14"
+    },
+    {
+      "id": "R15"
+    },
+    {
+      "id": "R16"
+    }
+  ],
+  "authorization": {
+    "mode": "bounded",
+    "id": "owner-authorization:c00e1c833647097295f90f488e40a99d",
+    "packetDigest": "fe4d8aa8f591fb430ab4ad21f77a1358ec7a709d30a0a73c66bc6c1f4750f93c",
+    "selectedBranchId": "main",
+    "receipt": {
+      "sourceId": "src-owner-approve-stage4",
+      "recordedAt": "2026-12-13T16:58:24Z",
+      "response": {
+        "origin": "user",
+        "explicit": true,
+        "timedOut": false,
+        "automatic": false,
+        "packetDigest": "fe4d8aa8f591fb430ab4ad21f77a1358ec7a709d30a0a73c66bc6c1f4750f93c",
+        "selectedBranchId": "main"
+      }
+    }
+  },
+  "reviews": {
+    "specification": {
+      "verdict": "pass",
+      "reviewerId": "codereviewer-guard-r1-repair",
+      "packetDigest": "fe4d8aa8f591fb430ab4ad21f77a1358ec7a709d30a0a73c66bc6c1f4750f93c",
+      "receipt": {
+        "sourceId": "review-specification-3a1322fb7fe45a832db7a7936ecb701be7a016e2df9a13b6306834d47824bc97",
+        "recordedAt": "2026-12-13T19:55:37.346Z",
+        "response": {
+          "origin": "reviewer",
+          "verdict": "pass"
+        }
+      }
+    },
+    "tasks": {
+      "verdict": "pass",
+      "reviewerId": "critic-guard-r1-repair",
+      "packetDigest": "fe4d8aa8f591fb430ab4ad21f77a1358ec7a709d30a0a73c66bc6c1f4750f93c",
+      "receipt": {
+        "sourceId": "review-tasks-35e561ced1a45740db75d6b1d8f686cfe7d274d04e463689a1d9fc1152af38ce",
+        "recordedAt": "2026-12-13T19:57:59.273Z",
+        "response": {
+          "origin": "reviewer",
+          "verdict": "pass"
+        }
+      }
+    }
+  },
+  "sources": [
+    {
+      "id": "src-ticket-1",
+      "kind": "repository",
+      "artifact": {
+        "path": "/home/opencode/projects/default/advanced-hvac/.scratch/manual-climate-override/issues/01-guard-architecture.md",
+        "sha256": "804b2cd40cd80a4426b2db834e09a1db533171f7b84350f940e5e2b1d2efd5eb"
+      },
+      "locator": ".scratch/manual-climate-override/issues/01-guard-architecture.md",
+      "recordedAt": "2026-12-13T16:27:19.439Z"
+    },
+    {
+      "id": "src-spec-r1",
+      "kind": "user-message",
+      "artifact": {
+        "path": "/home/opencode/projects/default/advanced-hvac/.scratch/manual-climate-override/issues/01-guard-architecture.md",
+        "sha256": "804b2cd40cd80a4426b2db834e09a1db533171f7b84350f940e5e2b1d2efd5eb"
+      },
+      "locator": ".scratch/manual-climate-override/issues/01-guard-architecture.md",
+      "recordedAt": "2026-12-13T16:40:44Z"
+    },
+    {
+      "id": "src-owner-approve-stage4",
+      "kind": "user-message",
+      "artifact": {
+        "path": ".scratch/manual-climate-override/issues/01-guard-architecture.md",
+        "sha256": "804b2cd40cd80a4426b2db834e09a1db533171f7b84350f940e5e2b1d2efd5eb"
+      },
+      "locator": ".scratch/manual-climate-override/issues/01-guard-architecture.md",
+      "recordedAt": "2026-12-13T16:58:24Z"
+    },
+    {
+      "id": "review-specification-3a1322fb7fe45a832db7a7936ecb701be7a016e2df9a13b6306834d47824bc97",
+      "kind": "observation",
+      "artifact": {
+        "path": "/home/opencode/projects/default/advanced-hvac/.omp/plans/review-outputs/manual-climate-override-repair-r14-codereviewer-r14.json",
+        "sha256": "0545eff8f1bf12f228a671c9392b48b84f68359f36350d1583fc05aa378e0477"
+      },
+      "locator": "specification review observation for manual-climate-override-repair-r14@r14",
+      "recordedAt": "2026-12-13T19:55:37.346Z"
+    },
+    {
+      "id": "review-tasks-35e561ced1a45740db75d6b1d8f686cfe7d274d04e463689a1d9fc1152af38ce",
+      "kind": "observation",
+      "artifact": {
+        "path": "/home/opencode/projects/default/advanced-hvac/.omp/plans/review-outputs/manual-climate-override-repair-r14-critic-r14.md",
+        "sha256": "471919496d466120badf4e9b5826c9cd15d6a40822b87fd4a1b29f3c10bc67cd"
+      },
+      "locator": "tasks review observation for manual-climate-override-repair-r14@r14",
+      "recordedAt": "2026-12-13T19:57:59.273Z"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "adopt-specification:r0",
+      "inputDigest": "46b84e85368ba4bb7262e3c09a4d3c90ed44cefd94f6b5b7091fd51488163b51",
+      "kind": "owner",
+      "status": "resolved",
+      "question": "Adopt the first specification for manual-climate-override@r0 and its 10-task ledger?",
+      "answer": "adopted the submitted specification and ledger",
+      "rationale": "Owner approved planner draft r1 in Plan Review and authorized step 4 independent review; adopting first specification into planning state.",
+      "sourceIds": [
+        "src-spec-r1"
+      ],
+      "affects": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7",
+        "T8",
+        "TR1",
+        "TR2"
+      ]
+    }
+  ],
+  "envelope": {
+    "id": "env-manual-climate-override-planning",
+    "root": "/home/opencode/projects/default/advanced-hvac",
+    "allowedTaskIds": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5",
+      "T6",
+      "T7",
+      "T8",
+      "TR1",
+      "TR2"
+    ],
+    "readPaths": [
+      ".scratch/manual-climate-override/issues",
+      ".omp/plans/manual-climate-override-spec-r1.md"
+    ],
+    "writePaths": [
+      ".omp/artifacts/receipt_T1.json",
+      ".omp/artifacts/receipt_T2.json",
+      ".omp/artifacts/receipt_T3.json",
+      ".omp/artifacts/receipt_T4.json",
+      ".omp/artifacts/receipt_T5.json",
+      ".omp/artifacts/receipt_T6.json",
+      ".omp/artifacts/receipt_T7.json",
+      ".omp/artifacts/receipt_T8.json",
+      "docs/manual-climate-override-design/sections/classification-and-registration.md",
+      "docs/manual-climate-override-design/sections/lifecycle-release-safety.md",
+      "docs/manual-climate-override-design/sections/observability.md",
+      "docs/manual-climate-override-design/sections/recirculation.md",
+      "docs/manual-climate-override-design/sections/test-matrix.md",
+      "docs/manual-climate-override-design/sections/units-and-limitations.md",
+      "docs/manual-climate-override-design/sections/vacancy-helpers-ui.md",
+      "docs/manual-climate-override-guard-design.md"
+    ],
+    "allowedEffects": [
+      "read",
+      "write"
+    ],
+    "forbiddenEffects": [
+      "publish",
+      "deploy",
+      "schedule",
+      "credentials",
+      "infrastructure"
+    ],
+    "decisionPolicy": {
+      "technicalDecisionIds": [],
+      "ownerCategories": [
+        "scope-change",
+        "acceptance-change"
+      ]
+    },
+    "retryPolicy": {
+      "maxAttempts": 1,
+      "resetOn": [
+        "owner-signal",
+        "material-evidence"
+      ]
+    }
+  },
+  "tasks": [
+    {
+      "id": "T1",
+      "stage": "implementation",
+      "status": "done",
+      "blockedBy": [],
+      "requires": [],
+      "effects": {
+        "kind": "write",
+        "paths": [
+          "docs/manual-climate-override-design/sections/classification-and-registration.md",
+          ".omp/artifacts/receipt_T1.json"
+        ]
+      },
+      "acceptanceIds": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC5"
+      ],
+      "evidenceIds": [
+        "evidence-t1-termchecks",
+        "evidence-t1-inspection"
+      ],
+      "agentRoles": [
+        "engineer"
+      ]
+    },
+    {
+      "id": "T2",
+      "stage": "implementation",
+      "status": "done",
+      "blockedBy": [
+        "T1"
+      ],
+      "requires": [],
+      "effects": {
+        "kind": "write",
+        "paths": [
+          "docs/manual-climate-override-design/sections/lifecycle-release-safety.md",
+          ".omp/artifacts/receipt_T2.json"
+        ]
+      },
+      "acceptanceIds": [
+        "AC4",
+        "AC6",
+        "AC8"
+      ],
+      "evidenceIds": [
+        "evidence-t2-termchecks"
+      ],
+      "agentRoles": [
+        "engineer"
+      ]
+    },
+    {
+      "id": "T3",
+      "stage": "implementation",
+      "status": "done",
+      "blockedBy": [
+        "T1",
+        "T2"
+      ],
+      "requires": [],
+      "effects": {
+        "kind": "write",
+        "paths": [
+          "docs/manual-climate-override-design/sections/vacancy-helpers-ui.md",
+          ".omp/artifacts/receipt_T3.json"
+        ]
+      },
+      "acceptanceIds": [
+        "AC7",
+        "AC9"
+      ],
+      "evidenceIds": [
+        "evidence-t3-termchecks",
+        "evidence-t3-inspection"
+      ],
+      "agentRoles": [
+        "engineer"
+      ]
+    },
+    {
+      "id": "T4",
+      "stage": "implementation",
+      "status": "done",
+      "blockedBy": [
+        "T1",
+        "T2"
+      ],
+      "requires": [],
+      "effects": {
+        "kind": "write",
+        "paths": [
+          "docs/manual-climate-override-design/sections/recirculation.md",
+          ".omp/artifacts/receipt_T4.json"
+        ]
+      },
+      "acceptanceIds": [
+        "AC10",
+        "AC11",
+        "AC12",
+        "AC13"
+      ],
+      "evidenceIds": [
+        "evidence-t4-termchecks"
+      ],
+      "agentRoles": [
+        "engineer"
+      ]
+    },
+    {
+      "id": "T5",
+      "stage": "implementation",
+      "status": "done",
+      "blockedBy": [
+        "T1"
+      ],
+      "requires": [],
+      "effects": {
+        "kind": "write",
+        "paths": [
+          "docs/manual-climate-override-design/sections/units-and-limitations.md",
+          ".omp/artifacts/receipt_T5.json"
+        ]
+      },
+      "acceptanceIds": [
+        "AC14"
+      ],
+      "evidenceIds": [
+        "evidence-t5-ac14"
+      ],
+      "agentRoles": [
+        "engineer"
+      ]
+    },
+    {
+      "id": "T6",
+      "stage": "implementation",
+      "status": "done",
+      "blockedBy": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T7"
+      ],
+      "requires": [],
+      "effects": {
+        "kind": "write",
+        "paths": [
+          "docs/manual-climate-override-design/sections/test-matrix.md",
+          ".omp/artifacts/receipt_T6.json"
+        ]
+      },
+      "acceptanceIds": [
+        "AC15"
+      ],
+      "evidenceIds": [
+        "evidence-t6-inspection"
+      ],
+      "agentRoles": [
+        "engineer"
+      ]
+    },
+    {
+      "id": "T7",
+      "stage": "implementation",
+      "status": "done",
+      "blockedBy": [
+        "T1",
+        "T2"
+      ],
+      "requires": [],
+      "effects": {
+        "kind": "write",
+        "paths": [
+          "docs/manual-climate-override-design/sections/observability.md",
+          ".omp/artifacts/receipt_T7.json"
+        ]
+      },
+      "acceptanceIds": [
+        "AC17"
+      ],
+      "evidenceIds": [
+        "evidence-t7-inspection"
+      ],
+      "agentRoles": [
+        "engineer"
+      ]
+    },
+    {
+      "id": "T8",
+      "stage": "implementation",
+      "status": "done",
+      "blockedBy": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7"
+      ],
+      "requires": [],
+      "effects": {
+        "kind": "write",
+        "paths": [
+          "docs/manual-climate-override-guard-design.md",
+          ".omp/artifacts/receipt_T8.json"
+        ]
+      },
+      "acceptanceIds": [
+        "AC15",
+        "AC16"
+      ],
+      "evidenceIds": [
+        "evidence-t8-inspection"
+      ],
+      "agentRoles": [
+        "engineer"
+      ]
+    },
+    {
+      "id": "TR1",
+      "stage": "research",
+      "status": "done",
+      "blockedBy": [],
+      "requires": [],
+      "effects": {
+        "kind": "read",
+        "paths": []
+      },
+      "acceptanceIds": [],
+      "evidenceIds": [
+        "review-evidence:specification:TR1:0545eff8f1bf12f2"
+      ],
+      "agentRoles": [
+        "code-reviewer"
+      ]
+    },
+    {
+      "id": "TR2",
+      "stage": "research",
+      "status": "done",
+      "blockedBy": [
+        "TR1"
+      ],
+      "requires": [],
+      "effects": {
+        "kind": "read",
+        "paths": []
+      },
+      "acceptanceIds": [],
+      "evidenceIds": [
+        "review-evidence:tasks:TR2:471919496d466120"
+      ],
+      "agentRoles": [
+        "critic"
+      ]
+    }
+  ],
+  "capabilities": [],
+  "acceptance": [
+    {
+      "id": "AC1",
+      "requirementIds": [
+        "R1"
+      ],
+      "ownerTaskIds": [
+        "T1"
+      ],
+      "method": "inspection",
+      "requiredEvidenceKinds": [
+        "inspection"
+      ]
+    },
+    {
+      "id": "AC2",
+      "requirementIds": [
+        "R2"
+      ],
+      "ownerTaskIds": [
+        "T1"
+      ],
+      "method": "test",
+      "requiredEvidenceKinds": [
+        "test"
+      ]
+    },
+    {
+      "id": "AC3",
+      "requirementIds": [
+        "R3"
+      ],
+      "ownerTaskIds": [
+        "T1"
+      ],
+      "method": "test",
+      "requiredEvidenceKinds": [
+        "test"
+      ]
+    },
+    {
+      "id": "AC4",
+      "requirementIds": [
+        "R4"
+      ],
+      "ownerTaskIds": [
+        "T2"
+      ],
+      "method": "test",
+      "requiredEvidenceKinds": [
+        "test"
+      ]
+    },
+    {
+      "id": "AC5",
+      "requirementIds": [
+        "R5"
+      ],
+      "ownerTaskIds": [
+        "T1"
+      ],
+      "method": "inspection",
+      "requiredEvidenceKinds": [
+        "inspection"
+      ]
+    },
+    {
+      "id": "AC6",
+      "requirementIds": [
+        "R6"
+      ],
+      "ownerTaskIds": [
+        "T2"
+      ],
+      "method": "test",
+      "requiredEvidenceKinds": [
+        "test"
+      ]
+    },
+    {
+      "id": "AC7",
+      "requirementIds": [
+        "R7"
+      ],
+      "ownerTaskIds": [
+        "T3"
+      ],
+      "method": "test",
+      "requiredEvidenceKinds": [
+        "test"
+      ]
+    },
+    {
+      "id": "AC8",
+      "requirementIds": [
+        "R8"
+      ],
+      "ownerTaskIds": [
+        "T2"
+      ],
+      "method": "test",
+      "requiredEvidenceKinds": [
+        "test"
+      ]
+    },
+    {
+      "id": "AC9",
+      "requirementIds": [
+        "R9"
+      ],
+      "ownerTaskIds": [
+        "T3"
+      ],
+      "method": "inspection",
+      "requiredEvidenceKinds": [
+        "inspection"
+      ]
+    },
+    {
+      "id": "AC10",
+      "requirementIds": [
+        "R10"
+      ],
+      "ownerTaskIds": [
+        "T4"
+      ],
+      "method": "test",
+      "requiredEvidenceKinds": [
+        "test"
+      ]
+    },
+    {
+      "id": "AC11",
+      "requirementIds": [
+        "R11"
+      ],
+      "ownerTaskIds": [
+        "T4"
+      ],
+      "method": "test",
+      "requiredEvidenceKinds": [
+        "test"
+      ]
+    },
+    {
+      "id": "AC12",
+      "requirementIds": [
+        "R12"
+      ],
+      "ownerTaskIds": [
+        "T4"
+      ],
+      "method": "test",
+      "requiredEvidenceKinds": [
+        "test"
+      ]
+    },
+    {
+      "id": "AC13",
+      "requirementIds": [
+        "R13"
+      ],
+      "ownerTaskIds": [
+        "T4"
+      ],
+      "method": "test",
+      "requiredEvidenceKinds": [
+        "test"
+      ]
+    },
+    {
+      "id": "AC14",
+      "requirementIds": [
+        "R14"
+      ],
+      "ownerTaskIds": [
+        "T5"
+      ],
+      "method": "test",
+      "requiredEvidenceKinds": [
+        "test"
+      ]
+    },
+    {
+      "id": "AC15",
+      "requirementIds": [
+        "R15"
+      ],
+      "ownerTaskIds": [
+        "T6",
+        "T8"
+      ],
+      "method": "inspection",
+      "requiredEvidenceKinds": [
+        "inspection"
+      ]
+    },
+    {
+      "id": "AC16",
+      "requirementIds": [
+        "R16"
+      ],
+      "ownerTaskIds": [
+        "T8"
+      ],
+      "method": "inspection",
+      "requiredEvidenceKinds": [
+        "inspection"
+      ]
+    },
+    {
+      "id": "AC17",
+      "requirementIds": [
+        "R9"
+      ],
+      "ownerTaskIds": [
+        "T7"
+      ],
+      "method": "inspection",
+      "requiredEvidenceKinds": [
+        "inspection"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "review-evidence:specification:TR1:0545eff8f1bf12f2",
+      "kind": "inspection",
+      "artifact": {
+        "path": "/home/opencode/projects/default/advanced-hvac/.omp/plans/review-outputs/manual-climate-override-repair-r14-codereviewer-r14.json",
+        "sha256": "0545eff8f1bf12f228a671c9392b48b84f68359f36350d1583fc05aa378e0477"
+      },
+      "feature": "manual-climate-override",
+      "packetDigest": "fe4d8aa8f591fb430ab4ad21f77a1358ec7a709d30a0a73c66bc6c1f4750f93c",
+      "selectedBranchId": "main",
+      "taskIds": [
+        "TR1"
+      ],
+      "acceptanceIds": [],
+      "outcome": "pass",
+      "observedAt": "2026-12-13T19:55:37.346Z",
+      "producer": "record-reviews",
+      "details": {
+        "rubric": "independent code-reviewer review of the specification checkpoint",
+        "observedOutcome": "APPROVE"
+      }
+    },
+    {
+      "id": "review-evidence:tasks:TR2:471919496d466120",
+      "kind": "inspection",
+      "artifact": {
+        "path": "/home/opencode/projects/default/advanced-hvac/.omp/plans/review-outputs/manual-climate-override-repair-r14-critic-r14.md",
+        "sha256": "471919496d466120badf4e9b5826c9cd15d6a40822b87fd4a1b29f3c10bc67cd"
+      },
+      "feature": "manual-climate-override",
+      "packetDigest": "fe4d8aa8f591fb430ab4ad21f77a1358ec7a709d30a0a73c66bc6c1f4750f93c",
+      "selectedBranchId": "main",
+      "taskIds": [
+        "TR2"
+      ],
+      "acceptanceIds": [],
+      "outcome": "pass",
+      "observedAt": "2026-12-13T19:57:59.273Z",
+      "producer": "record-reviews",
+      "details": {
+        "rubric": "independent critic review of the tasks checkpoint",
+        "observedOutcome": "PASS"
+      }
+    },
+    {
+      "id": "evidence-t1-termchecks",
+      "kind": "test",
+      "artifact": {
+        "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/classification-and-registration.md",
+        "sha256": "13743fc1a5c144387eedc97e96cd546482d0baaaa94ffb2baf0d7aceb82ce8cf"
+      },
+      "feature": "manual-climate-override",
+      "packetDigest": "fe4d8aa8f591fb430ab4ad21f77a1358ec7a709d30a0a73c66bc6c1f4750f93c",
+      "selectedBranchId": "main",
+      "taskIds": [
+        "T1"
+      ],
+      "acceptanceIds": [
+        "AC2",
+        "AC3"
+      ],
+      "outcome": "pass",
+      "observedAt": "2026-12-13T20:04:17Z",
+      "producer": "engineer:GuardImplT1",
+      "details": {
+        "command": "post-write T1 term checks per .omp/artifacts/receipt_T1.json (missing=0)",
+        "exitCode": 0
+      },
+      "contractAnchor": "95c6412b9c7f2531fb4518cd416d08f19d3d41129f718b219a2eadce3f6114ab",
+      "executionInput": {
+        "argv": [
+          "post-write",
+          "T1",
+          "term",
+          "checks",
+          "per",
+          ".omp/artifacts/receipt_T1.json",
+          "(missing=0)"
+        ],
+        "cwd": "/home/opencode/projects/default/advanced-hvac",
+        "timeoutMs": 120000,
+        "declaredInputs": [
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/receipt_T1.json",
+            "sha256": "d998efc7ee87ef0f8ccfb48c3eebdb7463d60e3352f4673490cf269c3483f7c7"
+          },
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/classification-and-registration.md",
+            "sha256": "13743fc1a5c144387eedc97e96cd546482d0baaaa94ffb2baf0d7aceb82ce8cf"
+          }
+        ],
+        "effectPaths": [
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/receipt_T1.json",
+            "sha256": "d998efc7ee87ef0f8ccfb48c3eebdb7463d60e3352f4673490cf269c3483f7c7"
+          },
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/classification-and-registration.md",
+            "sha256": "13743fc1a5c144387eedc97e96cd546482d0baaaa94ffb2baf0d7aceb82ce8cf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "evidence-t1-inspection",
+      "kind": "inspection",
+      "artifact": {
+        "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/classification-and-registration.md",
+        "sha256": "13743fc1a5c144387eedc97e96cd546482d0baaaa94ffb2baf0d7aceb82ce8cf"
+      },
+      "feature": "manual-climate-override",
+      "packetDigest": "fe4d8aa8f591fb430ab4ad21f77a1358ec7a709d30a0a73c66bc6c1f4750f93c",
+      "selectedBranchId": "main",
+      "taskIds": [
+        "T1"
+      ],
+      "acceptanceIds": [
+        "AC1",
+        "AC5"
+      ],
+      "outcome": "pass",
+      "observedAt": "2026-12-13T20:04:17Z",
+      "producer": "engineer:GuardImplT1",
+      "details": {
+        "rubric": "T1 deliverable coverage vs spec tasks line (inputs/qualifying/verdict/None-avail/corrobation/slots/highwater-pair/M1M2/seq ordering/serialization/writer sequence/ack/TTL) + no originating semantics",
+        "observedOutcome": "fragment covers all T1 clauses citing spec anchors; term checks missing=0; spec sha unchanged"
+      },
+      "contractAnchor": "95c6412b9c7f2531fb4518cd416d08f19d3d41129f718b219a2eadce3f6114ab",
+      "executionInput": {
+        "argv": [],
+        "cwd": "/home/opencode/projects/default/advanced-hvac",
+        "timeoutMs": 120000,
+        "declaredInputs": [
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/receipt_T1.json",
+            "sha256": "d998efc7ee87ef0f8ccfb48c3eebdb7463d60e3352f4673490cf269c3483f7c7"
+          },
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/classification-and-registration.md",
+            "sha256": "13743fc1a5c144387eedc97e96cd546482d0baaaa94ffb2baf0d7aceb82ce8cf"
+          }
+        ],
+        "effectPaths": [
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/receipt_T1.json",
+            "sha256": "d998efc7ee87ef0f8ccfb48c3eebdb7463d60e3352f4673490cf269c3483f7c7"
+          },
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/classification-and-registration.md",
+            "sha256": "13743fc1a5c144387eedc97e96cd546482d0baaaa94ffb2baf0d7aceb82ce8cf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "evidence-t5-ac14",
+      "kind": "test",
+      "artifact": {
+        "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/units-and-limitations.md",
+        "sha256": "a527f1c3a07ef53abee0b2e065d4461645a4fc7d9dfec9170885c467f02b62fe"
+      },
+      "feature": "manual-climate-override",
+      "packetDigest": "fe4d8aa8f591fb430ab4ad21f77a1358ec7a709d30a0a73c66bc6c1f4750f93c",
+      "selectedBranchId": "main",
+      "taskIds": [
+        "T5"
+      ],
+      "acceptanceIds": [
+        "AC14"
+      ],
+      "outcome": "pass",
+      "observedAt": "2026-12-13T20:05:37Z",
+      "producer": "engineer:GuardImplT5",
+      "details": {
+        "command": "post-write 43-term check per .omp/artifacts/receipt_T5.json (missing=0)",
+        "exitCode": 0
+      },
+      "contractAnchor": "077a9f42734585f261ab8be5b6855cb0bdf76f6f673263663c086faa5f7f33e3",
+      "executionInput": {
+        "argv": [
+          "post-write",
+          "43-term",
+          "check",
+          "per",
+          ".omp/artifacts/receipt_T5.json",
+          "(missing=0)"
+        ],
+        "cwd": "/home/opencode/projects/default/advanced-hvac",
+        "timeoutMs": 120000,
+        "declaredInputs": [
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/receipt_T5.json",
+            "sha256": "d235b2d17f2c21f934dd684bbf8b8fc44495a0abdc1eb76b9d76f4931b52db6e"
+          },
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/units-and-limitations.md",
+            "sha256": "a527f1c3a07ef53abee0b2e065d4461645a4fc7d9dfec9170885c467f02b62fe"
+          }
+        ],
+        "effectPaths": [
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/receipt_T5.json",
+            "sha256": "d235b2d17f2c21f934dd684bbf8b8fc44495a0abdc1eb76b9d76f4931b52db6e"
+          },
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/units-and-limitations.md",
+            "sha256": "a527f1c3a07ef53abee0b2e065d4461645a4fc7d9dfec9170885c467f02b62fe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "evidence-t2-termchecks",
+      "kind": "test",
+      "artifact": {
+        "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/lifecycle-release-safety.md",
+        "sha256": "58be8456dbafbc34d5420045a15cb5e6ed21364f55103ab3fcbe9081c8bad9fd"
+      },
+      "feature": "manual-climate-override",
+      "packetDigest": "fe4d8aa8f591fb430ab4ad21f77a1358ec7a709d30a0a73c66bc6c1f4750f93c",
+      "selectedBranchId": "main",
+      "taskIds": [
+        "T2"
+      ],
+      "acceptanceIds": [
+        "AC4",
+        "AC6",
+        "AC8"
+      ],
+      "outcome": "pass",
+      "observedAt": "2026-12-13T20:05:48Z",
+      "producer": "engineer:GuardImplT2",
+      "details": {
+        "command": "post-write 24-term check per .omp/artifacts/receipt_T2.json (exit 0)",
+        "exitCode": 0
+      },
+      "contractAnchor": "8daf9b7f007ab9ff020f5bc69e1071ddb45e00ba46d8d795bb0c2f56f3ce4332",
+      "executionInput": {
+        "argv": [
+          "post-write",
+          "24-term",
+          "check",
+          "per",
+          ".omp/artifacts/receipt_T2.json",
+          "(exit",
+          "0)"
+        ],
+        "cwd": "/home/opencode/projects/default/advanced-hvac",
+        "timeoutMs": 120000,
+        "declaredInputs": [
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/receipt_T2.json",
+            "sha256": "d5d73437ff8cefa3de01f7f079f8e4157997913f60ed3839145e5c4489be42df"
+          },
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/lifecycle-release-safety.md",
+            "sha256": "58be8456dbafbc34d5420045a15cb5e6ed21364f55103ab3fcbe9081c8bad9fd"
+          }
+        ],
+        "effectPaths": [
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/receipt_T2.json",
+            "sha256": "d5d73437ff8cefa3de01f7f079f8e4157997913f60ed3839145e5c4489be42df"
+          },
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/lifecycle-release-safety.md",
+            "sha256": "58be8456dbafbc34d5420045a15cb5e6ed21364f55103ab3fcbe9081c8bad9fd"
+          }
+        ]
+      }
+    },
+    {
+      "id": "evidence-t3-termchecks",
+      "kind": "test",
+      "artifact": {
+        "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/vacancy-helpers-ui.md",
+        "sha256": "e67a4ce424a2485f728df345e5fa59f881374564003a1f7c7ac41d4dd874758d"
+      },
+      "feature": "manual-climate-override",
+      "packetDigest": "fe4d8aa8f591fb430ab4ad21f77a1358ec7a709d30a0a73c66bc6c1f4750f93c",
+      "selectedBranchId": "main",
+      "taskIds": [
+        "T3"
+      ],
+      "acceptanceIds": [
+        "AC7"
+      ],
+      "outcome": "pass",
+      "observedAt": "2026-12-13T20:07:40Z",
+      "producer": "engineer:GuardImplT3",
+      "details": {
+        "command": "post-write 46-term check per .omp/artifacts/receipt_T3.json (exit 0)",
+        "exitCode": 0
+      },
+      "contractAnchor": "6d20b3e6639a2abff3e27b782740a3c6d70d09c64b4d481d9b3f4146e8efb401",
+      "executionInput": {
+        "argv": [
+          "post-write",
+          "46-term",
+          "check",
+          "per",
+          ".omp/artifacts/receipt_T3.json",
+          "(exit",
+          "0)"
+        ],
+        "cwd": "/home/opencode/projects/default/advanced-hvac",
+        "timeoutMs": 120000,
+        "declaredInputs": [
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/receipt_T3.json",
+            "sha256": "794489f225c186c70319d7c3353e2da76d3208bae4d4e2fb5a3d5b1f79d46e1d"
+          },
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/vacancy-helpers-ui.md",
+            "sha256": "e67a4ce424a2485f728df345e5fa59f881374564003a1f7c7ac41d4dd874758d"
+          }
+        ],
+        "effectPaths": [
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/receipt_T3.json",
+            "sha256": "794489f225c186c70319d7c3353e2da76d3208bae4d4e2fb5a3d5b1f79d46e1d"
+          },
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/vacancy-helpers-ui.md",
+            "sha256": "e67a4ce424a2485f728df345e5fa59f881374564003a1f7c7ac41d4dd874758d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "evidence-t3-inspection",
+      "kind": "inspection",
+      "artifact": {
+        "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/vacancy-helpers-ui.md",
+        "sha256": "e67a4ce424a2485f728df345e5fa59f881374564003a1f7c7ac41d4dd874758d"
+      },
+      "feature": "manual-climate-override",
+      "packetDigest": "fe4d8aa8f591fb430ab4ad21f77a1358ec7a709d30a0a73c66bc6c1f4750f93c",
+      "selectedBranchId": "main",
+      "taskIds": [
+        "T3"
+      ],
+      "acceptanceIds": [
+        "AC9"
+      ],
+      "outcome": "pass",
+      "observedAt": "2026-12-13T20:07:40Z",
+      "producer": "engineer:GuardImplT3",
+      "details": {
+        "rubric": "T3 helper/probe/highwater coverage vs spec tasks line incl iff rows and full design reset precondition",
+        "observedOutcome": "fragment covers all T3 clauses citing spec anchors; 46/46 terms present; spec sha unchanged"
+      },
+      "contractAnchor": "6d20b3e6639a2abff3e27b782740a3c6d70d09c64b4d481d9b3f4146e8efb401",
+      "executionInput": {
+        "argv": [],
+        "cwd": "/home/opencode/projects/default/advanced-hvac",
+        "timeoutMs": 120000,
+        "declaredInputs": [
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/receipt_T3.json",
+            "sha256": "794489f225c186c70319d7c3353e2da76d3208bae4d4e2fb5a3d5b1f79d46e1d"
+          },
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/vacancy-helpers-ui.md",
+            "sha256": "e67a4ce424a2485f728df345e5fa59f881374564003a1f7c7ac41d4dd874758d"
+          }
+        ],
+        "effectPaths": [
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/receipt_T3.json",
+            "sha256": "794489f225c186c70319d7c3353e2da76d3208bae4d4e2fb5a3d5b1f79d46e1d"
+          },
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/vacancy-helpers-ui.md",
+            "sha256": "e67a4ce424a2485f728df345e5fa59f881374564003a1f7c7ac41d4dd874758d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "evidence-t4-termchecks",
+      "kind": "test",
+      "artifact": {
+        "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/recirculation.md",
+        "sha256": "286944767e658f8555c1f009b525105f1ed2fa1e74a899bbb8fa93d9535425c7"
+      },
+      "feature": "manual-climate-override",
+      "packetDigest": "fe4d8aa8f591fb430ab4ad21f77a1358ec7a709d30a0a73c66bc6c1f4750f93c",
+      "selectedBranchId": "main",
+      "taskIds": [
+        "T4"
+      ],
+      "acceptanceIds": [
+        "AC10",
+        "AC11",
+        "AC12",
+        "AC13"
+      ],
+      "outcome": "pass",
+      "observedAt": "2026-12-13T20:07:40Z",
+      "producer": "engineer:GuardImplT4",
+      "details": {
+        "command": "post-write term checks per .omp/artifacts/receipt_T4.json (missing=0)",
+        "exitCode": 0
+      },
+      "contractAnchor": "66aeeda148b9d8b4dac88a5f04f0880160b35ec43973e7679e1088c9461d3801",
+      "executionInput": {
+        "argv": [
+          "post-write",
+          "term",
+          "checks",
+          "per",
+          ".omp/artifacts/receipt_T4.json",
+          "(missing=0)"
+        ],
+        "cwd": "/home/opencode/projects/default/advanced-hvac",
+        "timeoutMs": 120000,
+        "declaredInputs": [
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/receipt_T4.json",
+            "sha256": "795d33ab9dd8bb3d8432fc2687a34aeb516fd8ecf552e97706fdea00c0070b6d"
+          },
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/recirculation.md",
+            "sha256": "286944767e658f8555c1f009b525105f1ed2fa1e74a899bbb8fa93d9535425c7"
+          }
+        ],
+        "effectPaths": [
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/receipt_T4.json",
+            "sha256": "795d33ab9dd8bb3d8432fc2687a34aeb516fd8ecf552e97706fdea00c0070b6d"
+          },
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/recirculation.md",
+            "sha256": "286944767e658f8555c1f009b525105f1ed2fa1e74a899bbb8fa93d9535425c7"
+          }
+        ]
+      }
+    },
+    {
+      "id": "evidence-t7-inspection",
+      "kind": "inspection",
+      "artifact": {
+        "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/observability.md",
+        "sha256": "ab02a0563c94168959f0cd79c7dcef9409951fd015c5e077b6f0ef55fad3d3ad"
+      },
+      "feature": "manual-climate-override",
+      "packetDigest": "fe4d8aa8f591fb430ab4ad21f77a1358ec7a709d30a0a73c66bc6c1f4750f93c",
+      "selectedBranchId": "main",
+      "taskIds": [
+        "T7"
+      ],
+      "acceptanceIds": [
+        "AC17"
+      ],
+      "outcome": "pass",
+      "observedAt": "2026-12-13T20:07:40Z",
+      "producer": "engineer:GuardImplT7",
+      "details": {
+        "rubric": "T7 deliverable coverage vs spec tasks line (full event set incl M1/M2 canonical-E rejects, iff rejects/no overflow-by-count, seq-write-failed E-discard, probe rows, severities/exceptions)",
+        "observedOutcome": "fragment covers all T7 clauses citing spec anchors; 50-term check exit 0; spec sha unchanged"
+      },
+      "contractAnchor": "9944538337fb78103816c53e5e32e91aae1caa5a8eb7b0d248bbc2de7b468906",
+      "executionInput": {
+        "argv": [],
+        "cwd": "/home/opencode/projects/default/advanced-hvac",
+        "timeoutMs": 120000,
+        "declaredInputs": [
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/receipt_T7.json",
+            "sha256": "a4610081d0249bf05e3640fa232d0bf2d4667e1428d843c1a33466b9624fef1c"
+          },
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/observability.md",
+            "sha256": "ab02a0563c94168959f0cd79c7dcef9409951fd015c5e077b6f0ef55fad3d3ad"
+          }
+        ],
+        "effectPaths": [
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/receipt_T7.json",
+            "sha256": "a4610081d0249bf05e3640fa232d0bf2d4667e1428d843c1a33466b9624fef1c"
+          },
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/observability.md",
+            "sha256": "ab02a0563c94168959f0cd79c7dcef9409951fd015c5e077b6f0ef55fad3d3ad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "evidence-t6-inspection",
+      "kind": "inspection",
+      "artifact": {
+        "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/test-matrix.md",
+        "sha256": "4dfa16c43f04e6abd7a6c35589c7209dc55d33bf7aa836d96710d7f5b0e95c77"
+      },
+      "feature": "manual-climate-override",
+      "packetDigest": "fe4d8aa8f591fb430ab4ad21f77a1358ec7a709d30a0a73c66bc6c1f4750f93c",
+      "selectedBranchId": "main",
+      "taskIds": [
+        "T6"
+      ],
+      "acceptanceIds": [
+        "AC15"
+      ],
+      "outcome": "pass",
+      "observedAt": "2026-12-13T20:09:05Z",
+      "producer": "engineer:GuardImplT6",
+      "details": {
+        "rubric": "T6 matrix completeness vs spec tasks line (OT1-OT12 extensions, C2 crash bounds, C3/C3-GEN/C3-GEN-ID rows incl (l)/(c1)-(c3), CR13-N1/CR12/CR9/CR10/CR11/OQ-GCANON rows, negatives) with AC bindings and future-only marking",
+        "observedOutcome": "fragment covers all row groups citing spec anchors; 43-term check exit 0; zero executed claims; spec sha unchanged"
+      },
+      "contractAnchor": "fdd37861be1bf57239320a9765ec36691aadadf299159c18eb7b7c34ac6d6b33",
+      "executionInput": {
+        "argv": [],
+        "cwd": "/home/opencode/projects/default/advanced-hvac",
+        "timeoutMs": 120000,
+        "declaredInputs": [
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/receipt_T6.json",
+            "sha256": "cf37a3d02216ea82e86c19b93abb037d98ae2c7d87bb517612331b498238692e"
+          },
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/test-matrix.md",
+            "sha256": "4dfa16c43f04e6abd7a6c35589c7209dc55d33bf7aa836d96710d7f5b0e95c77"
+          }
+        ],
+        "effectPaths": [
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/receipt_T6.json",
+            "sha256": "cf37a3d02216ea82e86c19b93abb037d98ae2c7d87bb517612331b498238692e"
+          },
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-design/sections/test-matrix.md",
+            "sha256": "4dfa16c43f04e6abd7a6c35589c7209dc55d33bf7aa836d96710d7f5b0e95c77"
+          }
+        ]
+      }
+    },
+    {
+      "id": "evidence-t8-inspection",
+      "kind": "inspection",
+      "artifact": {
+        "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-guard-design.md",
+        "sha256": "f5427078c0427cd9f11f252d8ef75da4d6b534b3075b93923e311aa0c8db385b"
+      },
+      "feature": "manual-climate-override",
+      "packetDigest": "fe4d8aa8f591fb430ab4ad21f77a1358ec7a709d30a0a73c66bc6c1f4750f93c",
+      "selectedBranchId": "main",
+      "taskIds": [
+        "T8"
+      ],
+      "acceptanceIds": [
+        "AC15",
+        "AC16"
+      ],
+      "outcome": "pass",
+      "observedAt": "2026-12-13T20:10:11Z",
+      "producer": "engineer:GuardImplT8",
+      "details": {
+        "rubric": "T8 assembly+audit vs spec tasks line (verbatim fragments, rationale traced to planner, R->AC->T traceability, no-fragment-semantics, canonical-epoch/pair-grammar audits, exclusion audit)",
+        "observedOutcome": "all seven fragments substring-verified verbatim; audits pass in receipt; spec sha unchanged; blockers none"
+      },
+      "contractAnchor": "d3896471f6715b367b78e2c67ca5c3a04beba14f4be22fda1f2ed63b16a39ab5",
+      "executionInput": {
+        "argv": [],
+        "cwd": "/home/opencode/projects/default/advanced-hvac",
+        "timeoutMs": 120000,
+        "declaredInputs": [
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/receipt_T8.json",
+            "sha256": "a336171cb8c9ad346f3ea2b82c280c8b8102b37f7b4828569044fc92c3632140"
+          },
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-guard-design.md",
+            "sha256": "f5427078c0427cd9f11f252d8ef75da4d6b534b3075b93923e311aa0c8db385b"
+          }
+        ],
+        "effectPaths": [
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/receipt_T8.json",
+            "sha256": "a336171cb8c9ad346f3ea2b82c280c8b8102b37f7b4828569044fc92c3632140"
+          },
+          {
+            "path": "/home/opencode/projects/default/advanced-hvac/docs/manual-climate-override-guard-design.md",
+            "sha256": "f5427078c0427cd9f11f252d8ef75da4d6b534b3075b93923e311aa0c8db385b"
+          }
+        ]
+      }
+    }
+  ],
+  "blockers": [],
+  "gate": {
+    "markerPath": "/home/opencode/projects/default/advanced-hvac/.omp/plans/manual-climate-override/gate-marker.md",
+    "activationEvidenceIds": []
+  }
+}

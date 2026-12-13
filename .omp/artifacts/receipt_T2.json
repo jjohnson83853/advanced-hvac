@@ -1,0 +1,21 @@
+{
+  "task_id": "T2",
+  "status": "COMPLETED",
+  "feature": "manual-climate-override",
+  "revision": "r14",
+  "specSha256": "1ede1240505b372dd970cd02d18ac683ff8d85ef0af465d9675c3b8df173afa1",
+  "artifact_receipt": "docs/manual-climate-override-design/sections/lifecycle-release-safety.md",
+  "telemetry_ref": null,
+  "error_code": null,
+  "fragmentBytes": 18499,
+  "fragmentSha256": "58be8456dbafbc34d5420045a15cb5e6ed21364f55103ab3fcbe9081c8bad9fd",
+  "acceptanceCovered": ["AC4", "AC6", "AC8"],
+  "checks": [
+    {"name": "RED pre-write: fragment absent + terms missing (tentative/commit, restart, coalescing/released/retry, safety-unknown, recalc correlation/timeout/stale, CR3-N2 re-diff+slot-scan, C1 ticks, CR3-N4 provisional+held/expiry-during-episode)", "exitCode": 1, "result": "pass RED confirmed"},
+    {"name": "post-write term checks 24 terms", "exitCode": 0, "result": "pass missing=0"},
+    {"name": "spec sha unchanged", "exitCode": 0, "result": "pass"},
+    {"name": "forbidden implementation/deployment/live-proof scan", "exitCode": 0, "result": "pass only negated R16/AC16 disclaimers at lines 12/333"}
+  ],
+  "summary": "T2 done: non-normative lifecycle-release-safety fragment (18499B) covering committed-vs-tentative + restart persistence (AC4); composite protection/discharge tokens, CR3-N4 provisional+held, expiry-during-episode supersede/stand-down targets, result-ok-open-episode rule (AC4/AC8); four release events, coalescing count, released, 60s/min10 retry, repeat-safety no exactly-once (AC8); safety predicate unknown=active, configured priority/tie-break, rule-0 quadruple-corroboration gate (AC6); recalc interface correlation/timeout30(10-300)/stale/retry with same-quadruple confirm step (AC8); periodic CR3-N2 re-diff + slot-scan, C1 recovery ticks, dispatcher no-never-dropped (AC8). No implementation/deployment/live-proof claims; fragment unchanged by this receipt rewrite.",
+  "blockers": []
+}

@@ -1,0 +1,14 @@
+# Extra pins beyond Core requirements_test.txt, needed by Core's component
+# test conftest (aiohasupervisor) and the mobile_app -> stream -> camera ->
+# conversation import chain exercised by automation blueprint tests.
+# Versions match homeassistant-core/requirements_all.txt at setup time.
+aiohasupervisor==0.11.0
+PyNaCl==1.6.2
+numpy==2.3.2
+pyturbojpeg==1.8.3
+hassil==3.12.1
+gazetteer-matcher==1.2.0
+mutagen==1.48.1
+ha-ffmpeg==3.2.2
+pymicro-vad==2.1.0
+pyspeex-noise==2.0.1

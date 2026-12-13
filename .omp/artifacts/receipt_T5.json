@@ -1,0 +1,21 @@
+{
+  "task_id": "T5",
+  "status": "COMPLETED",
+  "feature": "manual-climate-override",
+  "revision": "r14",
+  "specSha256": "1ede1240505b372dd970cd02d18ac683ff8d85ef0af465d9675c3b8df173afa1",
+  "artifact_receipt": "docs/manual-climate-override-design/sections/units-and-limitations.md",
+  "telemetry_ref": null,
+  "error_code": null,
+  "fragmentBytes": 15306,
+  "fragmentSha256": "a527f1c3a07ef53abee0b2e065d4461645a4fc7d9dfec9170885c467f02b62fe",
+  "acceptanceCovered": ["AC14"],
+  "checks": [
+    {"name": "RED fragment absent + term check fails pre-write", "exitCode": 1, "result": "pass RED confirmed (ABSENT before write)"},
+    {"name": "post-write term checks 43 T5 terms", "exitCode": 0, "result": "pass missing=0"},
+    {"name": "spec sha unchanged", "exitCode": 0, "result": "pass 1ede1240..."},
+    {"name": "forbidden implementation/deployment/live-proof scan", "exitCode": 0, "result": "pass no hits; fragment states no such claims (R16/AC16)"}
+  ],
+  "summary": "T5 done: non-normative units-and-limitations fragment (15306B) covering exact reported equality/no convert-round-clamp, exact-representable-only C/F parity + CR7-N3 coarse-intermediate rounding unattributed fail-safe (OT12, legitimate divergence), effective-set declared-at-baseline tolerance, snapshot diagnostic starvation tradeoff, C3/C3-GEN/C3-GEN-ID corroboration limit (uncorroborated false-hold, no coincidence stand-down, stale-generation/stale-stamp incl restored-counter same-g quadruple mismatch, M1 slot-visible + M2 canonical-E==epoch g<=maxg / E<epoch pair-maxg rejection, pair-only <=21 chars no overflow-by-count, identity-nonrepeat window with no same-second exception, full-lineage rollback sole boundary, clock-regression/E==0 fail-closed, highwater-unparseable iff rejects 0:5/5:0 + operator reset, empty/0:0 zero-history, seq-failure discards sampled E/fresh-sample retry, (w,k) reuse never inherits corroboration), CR10-N1 dedup stale-stamp-never-pass, CR11-N1 consumed-window residual bounded ack-clear/eviction/expiry false-hold only OT1 oracle, OQ-GCANON canonical-form + seq normalization, C2 empty-slot bound, unknown-safety indefinite deferral, dropped-run/CR3-N2, epoch sentinel spike, CR3-N1 length spike/read-back, recalc honesty, sensor latency, writer-context, bypass, downstream/fan-only-safe, deep clock. No implementation/deployment/live-proof claims; no semantics originated.",
+  "blockers": []
+}

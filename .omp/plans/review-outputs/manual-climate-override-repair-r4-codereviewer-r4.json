@@ -1,0 +1,57 @@
+{
+ "role": "code-reviewer",
+ "reviewerId": "codereviewer-guard-r1-repair",
+ "candidateId": "manual-climate-override-repair-r4",
+ "revision": "r4",
+ "authorIds": [
+  "planner:AttractiveWallaby",
+  "planner:GuardSpecRepair1",
+  "planner:GuardSpecRepair2",
+  "planner:GuardSpecRepair3",
+  "planner:GuardSpecRepair4"
+ ],
+ "inputs": [
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/manual-climate-override-state-r0-spec-r4.md",
+   "sha256": "acf8fde3dd77261ea8c4db6ffd088e03ed8691df2e514a3a278e6cb8818321a3"
+  },
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.scratch/manual-climate-override/issues/01-guard-architecture.md",
+   "sha256": "804b2cd40cd80a4426b2db834e09a1db533171f7b84350f940e5e2b1d2efd5eb"
+  }
+ ],
+ "dispatches": [
+  {
+   "name": "CodeReviewGuardR1Repair",
+   "agent": "code-reviewer",
+   "reviewerId": "codereviewer-guard-r1-repair",
+   "targetCandidateId": "manual-climate-override-repair-r4",
+   "targetRevision": "r4",
+   "taskSha256": "257599b43d842641e1ceaab3f3a52bf03a27b49fc3a0a1e922b9909b5399279f",
+   "instructionsSha256": "5f08ef1d00d4f29e0781e90337102570a4fa13553e62b3b379e291495780e822",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-state-r0-spec-r4.md",
+     ".scratch/manual-climate-override/issues/01-guard-architecture.md"
+    ]
+   }
+  },
+  {
+   "name": "CriticGuardR1Repair",
+   "agent": "critic",
+   "reviewerId": "critic-guard-r1-repair",
+   "targetCandidateId": "manual-climate-override-repair-r4",
+   "targetRevision": "r4",
+   "taskSha256": "bf67f727a3dc66f83b5165ce72b0758a44b309a42ada3d9fa525f8a377cca65f",
+   "instructionsSha256": "bf1d293b2f880d703582c178bf2f5836868b36e6313a61b7aa8a355b4e3eb426",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-state-r0-spec-r4.md",
+     ".scratch/manual-climate-override/issues/01-guard-architecture.md"
+    ]
+   }
+  }
+ ],
+ "invocationId": "694fb7c3-662c-4e77-8083-7e8319365374",
+ "output": "## Code Review Summary\nCandidate manual-climate-override-repair-r4, revision r4. Specification mode, repair pass. Inputs: spec r4 (sha256 acf8fde3..., supplied, not recomputed) + ticket 01. Limits: no lint/runtime; r4 status says mechanical ADOPT-AC-2; HA Core checkout read only to verify helper feasibility; no edits. Anchors `s:N` = spec r4 line. New: 4 HIGH, 5 MEDIUM, 2 LOW.\nStage 1: R1-R16 -> AC1-AC17 correspondence is complete; closures below. Stage 2: feasibility/safety findings below.\n\n### seq1 dispositions\nC: H1 s49/51/54; H3 s51/66; H5 s89-93; H6 s113-125; M1 s74-87; M2 s95-97; M3 s56/72; M4 s41-43; M5 s105-111; L1 s91-97; L2 s164-183; L3 s103 (AD2/8-16, OT1b/5/7/8b/9/10/11).\nH2: original immediate-commit path closed by s45/70 tentative-vs-committed; same invariant recurs via s49 ordering + s52 rule4 + s133c/OT8/AC6, so not fully closed (N3).\nH4: observability fix closed s62/64/66/AD9; chosen medium is unusable at specified capacity (N1/N2).\n\n### New findings\n[HIGH] N1 s62/64/101/107: `input_text` max is 255 chars (Core `const.py:61`; `input_text/entity.py:95`), so an 8-entry JSON intent queue is infeasible; one intent is ~150-250B and the snapshot may also exceed. Fix: larger medium or per-intent slots; state capacity math. cH.\n[HIGH] N2 s62/64/66/72: queue is script-only-write but the guard ingests; no dequeue, write-ownership, startup-ingestion or consume-once-across-restart protocol; conflicts with s56 \"intents memory-only\". Fix: explicit ack/dequeue, ownership, startup ingest, TTL from registration. cH.\n[HIGH] N3 s49/52/93/133c/OT8/AC6: a registered safety write inside an open manual provisional episode is ingested after episode start, fails rule-1 ordering, joins the episode, and rule 4 commits last-edit+120, extending the hold. Fix: segment episodes at intent ingestion or give registered safety intents subset precedence; add in-window OT8. cH.\n[HIGH] N4 s107: \"test-writes every required helper, the intent queue, the register script\" can overwrite hold-until/queue/last-request and append a bogus intent. Fix: non-destructive probe (same-value writeback, probe helper, script ping); forbid mutating probes. cM.\n[MED] N5 s43/212/OT11: \"episode cannot settle\" while any qualifying attribute is None vs \"freezes for that attribute\"; heat-mode target_temp_low/high None could stall provisional/suppression forever; no-baseline return undefined. Fix: only diff-set None blocks; valid return establishes baseline; add OT11 variant. cM.\n[MED] N6 s123/70/119/121/OT10: startup release is not hold-active true->false under s70; dedup suppresses an equal value but OT10 expects issue 60; a long hold may leave the fan off. Fix: define transition by guard event or drop startup; protection-ended reevaluation = renewal exempt from dedup. cH.\n[MED] N7 s29/85/83/111: release \"fresh calculation\" is external policy; no service/event/correlation-id/timeout interface exists though the guard owns retry. Fix: define recalc script/event, result contract and retry owner; add OT9 step. cH.\n[MED] N8 s111/AD14: HA queued scripts drop new runs at `max_runs` (Core `script.py:1966-1975`); a 50-event queue cannot guarantee safety/manual-release events are never dropped. Fix: trigger-level coalescing/priority or persistent pending flags; else weaken the claim. cH.\n[MED] N9 s29/66/93: external policy suppression relies on the policy self-checking a hold, but no hold-observability interface or check-write race rule is defined. Fix: policy reads derived hold sensor or calls guard `should_write` before ordinary writes; document the race. cH.\n[LOW] N10 s95-97: vacancy-suppressed edits update last-edit but not the baseline; a later episode diff may include them as outside-key changes. Fix: silently resync baseline during suppression. cM.\n[LOW] N11 s70/101/103: `input_datetime` has_date/has_time is unspecified (Core `input_datetime/__init__.py:36-37`); a time-only helper cannot hold a deadline across midnight/restart. Fix: mandate date+time and sentinel representation. cM.\n\n### Positive observations\nReal H1/H3/H5/H6 closure; tentative/committed separation; AD-8..16 traceability; expanded OT1b/OT8b/OT10 oracles; complete observability section; no implementation/proof claims; fail-safe defaults.\n\n### Recommendation\nREQUEST CHANGES"
+}

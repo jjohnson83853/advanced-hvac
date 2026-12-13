@@ -1,0 +1,21 @@
+{
+  "task_id": "T4",
+  "status": "COMPLETED",
+  "feature": "manual-climate-override",
+  "revision": "r14",
+  "specSha256": "1ede1240505b372dd970cd02d18ac683ff8d85ef0af465d9675c3b8df173afa1",
+  "artifact_receipt": "docs/manual-climate-override-design/sections/recirculation.md",
+  "telemetry_ref": null,
+  "error_code": null,
+  "fragmentBytes": 18976,
+  "fragmentSha256": "286944767e658f8555c1f009b525105f1ed2fa1e74a899bbb8fa93d9535425c7",
+  "acceptanceCovered": ["AC10", "AC11", "AC12", "AC13"],
+  "checks": [
+    {"name": "RED fragment absent pre-write", "exitCode": 1, "result": "pass RED confirmed"},
+    {"name": "post-write term checks", "exitCode": 0, "result": "pass missing=0"},
+    {"name": "spec sha unchanged", "exitCode": 0, "result": "pass"},
+    {"name": "forbidden implementation/deployment/live-proof scan", "exitCode": 0, "result": "pass no hits"}
+  ],
+  "summary": "T4 done: non-normative recirculation fragment (18976B) covering separable boundary, request surface, OR demand, both-edge reevaluation, episode timer renewal/expired-unknown, confirmed all-off debounce with CR3-N6 disabled=unknown, 0 stop-now once not duty cycle, dedup except renewals, recirc-last-request persistence/unknown retention/plain startup, hold pause/fan-only-safe, protection-ended once-per-id incl startup-release/CR3-N4 and never safety-clear/baseline/plain, OT10 incl disabled step. No implementation/deployment/live proof.",
+  "blockers": []
+}

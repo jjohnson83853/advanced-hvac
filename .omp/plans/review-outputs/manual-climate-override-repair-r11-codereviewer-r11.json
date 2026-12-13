@@ -1,0 +1,68 @@
+{
+ "role": "code-reviewer",
+ "reviewerId": "codereviewer-guard-r1-repair",
+ "candidateId": "manual-climate-override-repair-r11",
+ "revision": "r11",
+ "authorIds": [
+  "planner:AttractiveWallaby",
+  "planner:GuardSpecRepair1",
+  "planner:GuardSpecRepair2",
+  "planner:GuardSpecRepair3",
+  "planner:GuardSpecRepair4",
+  "planner:GuardSpecRepair5",
+  "planner:GuardSpecRepair6",
+  "planner:GuardSpecRepair7",
+  "planner:GuardSpecRepair8",
+  "planner:GuardSpecRepair9",
+  "planner:GuardSpecRepair10",
+  "planner:GuardSpecRepair11"
+ ],
+ "inputs": [
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/manual-climate-override-repair-r10-spec-r11.md",
+   "sha256": "0a2916bbc922c0e6ba2e1375b40ddaba606fb083f01414382e9d7274727f4de3"
+  },
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.scratch/manual-climate-override/issues/01-guard-architecture.md",
+   "sha256": "804b2cd40cd80a4426b2db834e09a1db533171f7b84350f940e5e2b1d2efd5eb"
+  },
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/manual-climate-override-repair-r9-spec-r10.md",
+   "sha256": "f2d622be87ca78b27920e75a2fbb371f1caa29a2a294bdb3e7807bb6b982447c"
+  }
+ ],
+ "dispatches": [
+  {
+   "name": "CodeReviewGuardR1Repair",
+   "agent": "code-reviewer",
+   "reviewerId": "codereviewer-guard-r1-repair",
+   "targetCandidateId": "manual-climate-override-repair-r11",
+   "targetRevision": "r11",
+   "taskSha256": "d37755b5bb2db494a7bbe6b42264370222afbb43637b18b815305595b23a2edc",
+   "instructionsSha256": "078a4b990af5fb48e1a4e37df425360976447c916abc2a723549c73020eb6691",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-repair-r10-spec-r11.md",
+     ".scratch/manual-climate-override/issues/01-guard-architecture.md"
+    ]
+   }
+  },
+  {
+   "name": "CriticGuardR1Repair",
+   "agent": "critic",
+   "reviewerId": "critic-guard-r1-repair",
+   "targetCandidateId": "manual-climate-override-repair-r11",
+   "targetRevision": "r11",
+   "taskSha256": "0ee852273061b1cc70fd4e7ae6547a7c5b6978ba8697cf795f475ebcaeb8b96c",
+   "instructionsSha256": "af3a175d5327e9704abf442ee776328aa1d70b0e2ac3656dd762d5e543f97300",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-repair-r10-spec-r11.md",
+     ".scratch/manual-climate-override/issues/01-guard-architecture.md"
+    ]
+   }
+  }
+ ],
+ "invocationId": "9040d8ce-3041-40e2-bfd7-104b8f47304b",
+ "output": "## Code Review Summary\n\n**Candidate:** manual-climate-override-repair-r11 (r11) \u2014 specification mode, repair pass. Inputs: `.omp/artifacts/manual-climate-override-repair-r10-spec-r11.md` (sha256 `0a2916\u2026f4de3`, supplied, not recomputed), ticket `01-guard-architecture.md`. Files reviewed: 2 (+ prior r10 report).\n\n### By Severity\nCRITICAL 0 \u00b7 HIGH 0 \u00b7 MEDIUM 0 \u00b7 LOW 1\n\n### Dispositions\n- **CR10-N1 CLOSED.** :56 restricts dedup to cf-absent, unexpired, still-standing intents matched by k first-wins at execution; confirm/expired are never targets and never return stale `(g,r)` as pass. :55 register pass returns `(w,k,g,r_reg)`; caller verifies w,k, stores and echoes `(g,r_reg)`, mismatch \u21d2 unregistered and must not echo another's stamp. :57 expired-unswept preferred victim, confirm slots never victims. :98(k1), :105 confirm-occupied + expired-unswept rows assert returned stamp \u2260 stale stamp; :115, :120, :142, :155 AC5, :167/:219, :208 AD-32, :237/:239.\n- **CR10-N2 CLOSED.** Quadruple binding :43/:57 (rr echoed; `(w,k,g)` insufficient when r_reg differs; stale/restored/orphan rejected, memory-orphan-first); exhaustion :52/:83 (seq 9999999999 \u21d2 generation-exhausted, seq unchanged, no wrap, probe-named); duplicate mint :56 (candidate equal to any slot-standing g \u21d2 duplicate-generation-rejected, no fill, increment is a gap, next mint proceeds); budgets :54/:105/:155 = 174 intent / 137 confirm / 181 snapshot < 200/255, AD-31 confirm budget explicitly superseded (:207). Oracles :105 restored-counter slot-visible + memory-orphan + exhaustion rows; :238/:239. Same-second restore+remint residual named (:102/:209), not reopened.\n- **No regression:** C1 :37\u201339/:49/:105; C2 :53/:57\u201358/:105/:155 with ack identity held distinct (:53); C3-GEN quadruple now normative :39/:41\u201343/:46/:56/:58/:102/:153/:155, triple mentions only historical/superseded (:204/:207/:235); CR9-N1 :58 both branches + :105; CR9-N2 :43/:57/:105; generation uniqueness :43/:52/:56/:102/:209.\n\n### Issues\n[LOW][lifecycle-hazard] Dedup eligibility is slot-standing, not guard-unconsumed\nFile: `.omp/artifacts/manual-climate-override-repair-r10-spec-r11.md:56` (also :55, :57, :237)\nID: CR11-N1\nConfidence: HIGH mechanism / LOW consequence\nIssue: \u201cstill standing (not ack-cleared/evicted)\u201d is slot-observable, but consumption is in-memory at settle (:57) without clearing the slot; after a dropped ack run (:53, periodic recovery) a same-(w,k) register inside that window dedups to the consumed intent's stamp, its write+confirm is rejected as consumed generation (:43), and the new episode commits rule-4 unattributed (false hold). Never false stand-down; same cost class as an unregistered writer; :237 acknowledges the confirm rejection but not this dedup-target path.\nFix: name this bounded residual in T5/limitations plus an OT1 false-hold row; optionally issue an exact-generation ack for the slot at settle-consumption (C2), closing the window.\n\n### Open Questions\n[LOW] g canonicalization unspecified \u2014 :52/:54/:56. Operator-provisioned seq with leading zeros (\"05\" vs \"5\") leaves duplicate-scan equality numeric-vs-byte ambiguous. Fix: mandate canonical no-leading-zero mint serialization.\n\n### Positive Observations\n- Both mechanisms are now normative, not claims; oracles assert returned stamps and non-reuse, not mere absence.\n- Superseded triple/counter-only wording explicitly marked; no stale normative triple remains.\n- Budgets re-derived with rr and consistent across :54/:105/:155/:207/:209.\n\n### Limits\nRead-only; digest not recomputed; no shell, lint, tests or runtime; r10 bytes not read directly, delta verified from :142/:235\u2013240 and the prior report; HA script response-variable return channel and queue/ack timing unverified (named :98/:102); line numbers anchored to supplied r11 bytes.\n\n### Recommendation\nAPPROVE"
+}

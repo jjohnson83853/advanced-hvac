@@ -1,0 +1,22 @@
+{
+  "task_id": "T6",
+  "status": "COMPLETED",
+  "feature": "manual-climate-override",
+  "revision": "r14",
+  "specSha256": "1ede1240505b372dd970cd02d18ac683ff8d85ef0af465d9675c3b8df173afa1",
+  "artifact_receipt": "docs/manual-climate-override-design/sections/test-matrix.md",
+  "telemetry_ref": null,
+  "error_code": null,
+  "fragmentBytes": 33667,
+  "fragmentSha256": "4dfa16c43f04e6abd7a6c35589c7209dc55d33bf7aa836d96710d7f5b0e95c77",
+  "acceptanceCovered": ["AC15"],
+  "checks": [
+    {"name": "RED fragment absent + 43 terms missing pre-write", "exitCode": 1, "result": "pass RED confirmed"},
+    {"name": "post-write term checks (OT1-OT12+1b/8b/8c, CR3/CR7/CR9/CR10/CR11/CR12/CR13, C1-C3-GEN-ID, OQ-GCANON, dropped-return, ack-superseded, probe)", "exitCode": 0, "result": "pass missing=0"},
+    {"name": "pair-grammar/canonical-E anchors (0:0/0:5/5:0/5:1, 9999999999, S:maxg, 21 chars, epoch>0 iff maxg>0)", "exitCode": 0, "result": "pass"},
+    {"name": "zero executed-result claims scan", "exitCode": 0, "result": "pass no hits; rows future/planned only"},
+    {"name": "spec sha unchanged", "exitCode": 0, "result": "pass"}
+  ],
+  "summary": "T6 done: non-normative test-matrix fragment (33667B), one future/planned row per scenario (schedule, expected-to-be-asserted outcome, bound ACs, never executed claims): OT1-OT12 + OT1b/8b/8c, OT11 None/C1 dropped-return + CR7-N1 oracle, OT10 startup-release/redelivery/disabled, OT9 correlation+CR3-N4 join/result-open, C2 crash (i)-(v) incl CR9-N1 mid-ack (ii) both branches and mid-fill (iv), C3 corroborated/uncorroborated, C3-GEN stale-A, C3-GEN-ID (l) + (c1)-(c3), CR13-N1 iff rows, CR12-N1 burst, CR12-N2 empty/first-mint/reset, CR12-N3 landed/not-landed, CR9-N2 orphan, CR10-N1/N2, CR11-N1, OQ-GCANON, negatives.",
+  "blockers": []
+}

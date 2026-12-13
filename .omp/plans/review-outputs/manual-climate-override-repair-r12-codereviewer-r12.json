@@ -1,0 +1,69 @@
+{
+ "role": "code-reviewer",
+ "reviewerId": "codereviewer-guard-r1-repair",
+ "candidateId": "manual-climate-override-repair-r12",
+ "revision": "r12",
+ "authorIds": [
+  "planner:AttractiveWallaby",
+  "planner:GuardSpecRepair1",
+  "planner:GuardSpecRepair2",
+  "planner:GuardSpecRepair3",
+  "planner:GuardSpecRepair4",
+  "planner:GuardSpecRepair5",
+  "planner:GuardSpecRepair6",
+  "planner:GuardSpecRepair7",
+  "planner:GuardSpecRepair8",
+  "planner:GuardSpecRepair9",
+  "planner:GuardSpecRepair10",
+  "planner:GuardSpecRepair11",
+  "planner:GuardSpecRepair12"
+ ],
+ "inputs": [
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/manual-climate-override-repair-r11-spec-r12.md",
+   "sha256": "e8dde569d948886823486a173167ee06a1192299384f00d74b2982a881db5213"
+  },
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.scratch/manual-climate-override/issues/01-guard-architecture.md",
+   "sha256": "804b2cd40cd80a4426b2db834e09a1db533171f7b84350f940e5e2b1d2efd5eb"
+  },
+  {
+   "path": "/home/opencode/projects/default/advanced-hvac/.omp/artifacts/manual-climate-override-repair-r10-spec-r11.md",
+   "sha256": "0a2916bbc922c0e6ba2e1375b40ddaba606fb083f01414382e9d7274727f4de3"
+  }
+ ],
+ "dispatches": [
+  {
+   "name": "CodeReviewGuardR1Repair",
+   "agent": "code-reviewer",
+   "reviewerId": "codereviewer-guard-r1-repair",
+   "targetCandidateId": "manual-climate-override-repair-r12",
+   "targetRevision": "r12",
+   "taskSha256": "416f41eeeaeac185f95b2c8754024a695d2a1640e5bb802d110a73224177840c",
+   "instructionsSha256": "0bec4ebbfacd8767b91697d6dbed03716f23e39ff8e88277c26e4f658440af98",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-repair-r11-spec-r12.md",
+     ".scratch/manual-climate-override/issues/01-guard-architecture.md"
+    ]
+   }
+  },
+  {
+   "name": "CriticGuardR1Repair",
+   "agent": "critic",
+   "reviewerId": "critic-guard-r1-repair",
+   "targetCandidateId": "manual-climate-override-repair-r12",
+   "targetRevision": "r12",
+   "taskSha256": "e144b011ddf27af0845fe8c2a40806be126801ee2239fbbfce22865cb8a5e4f1",
+   "instructionsSha256": "dd9b45998dd7044d721caed1c60dd638398002633a68df6ac204e67c809b3977",
+   "readSet": {
+    "paths": [
+     ".omp/artifacts/manual-climate-override-repair-r11-spec-r12.md",
+     ".scratch/manual-climate-override/issues/01-guard-architecture.md"
+    ]
+   }
+  }
+ ],
+ "invocationId": "4826a866-2c6a-4025-adeb-6a1351253d39",
+ "output": "## Code Review Summary\n**Candidate:** manual-climate-override-repair-r12 (r12), specification mode, repair pass. **Inputs:** `.omp/artifacts/manual-climate-override-repair-r11-spec-r12.md` (sha256 `e8dde5\u2026` supplied, not recomputed), ticket `01-guard-architecture.md`; prior r11 CodeReviewer/Critic reports. Files reviewed: 4. Issues: 3 (HIGH 1, MEDIUM 1, LOW 1).\n\n### Dispositions\n- **C3-GEN-ID CLOSED (in-lineage).** Identity `(w,k,g,r_reg)` nonrepeat enforced by persisted script-owned highwater updated inside the serial run before fill/pass (:56), extended mint scan M1/M2/M3 (:57). Critic schedule: A orphan-buffered+ack-cleared, counter replayed same second \u2192 M2 exact-record and M3 `g<=maxg` both reject; retry identity differs; later-epoch branch rejected by `r_reg` mismatch (:43). Oracles assert rejected mint, no B stand-down without B's own confirm, plus a positive control (:102(l), :124, :244). Full-lineage rollback boundary (:57, :106) is genuinely safe: in-process writers/queues/guard memory die with restore, restored slots+highwater rewind together.\n- **CR11-N1 CLOSED** per the accepted fix (name residual): :59, limitations :105\u2013106, AD-35 :216, OT1 row :102(m) asserts consumed stamp returned, confirm rejected, false-hold retained, no second stand-down, fresh mint after ack/expiry. Invariant proof valid.\n- **OQ-GCANON CLOSED:** canonical no-leading-zero form for g/r/rr/seq/highwater fields, exact-string compares, malformed rejected (:52); script probe-mode startup normalization is the sole protected probe write, guard writes nothing (:86); negative rows present (:119, :164, :246).\n- **No regression:** CR10-N1 dedup domain (:59), CR10-N2 quadruple/slot-visible/exhaustion (:43, :52, :59\u201361), C1/C2 serialization (:88), budgets 174/137/181/255 unchanged and consistent (:54, :56, :160).\n\n### Issues\n**[HIGH][capacity/spec-gap] Highwater \u2264255 admits ~2\u20133 identities; cardinality undefined; records redundant.**\nFile: spec :56 (also :81, :160, :244, :248) \u2014 ID CR12-N1 \u2014 Confidence: MEDIUM (arithmetic HIGH, occurrence MEDIUM).\nIssue: w\u226416/k\u226424/g\u226410/r\u226410/expiry\u226410 \u21d2 ~78\u2013131 chars per record; every fresh mint within the default 60 s TTL writes/updates one, so at most ~2\u20133 worst-case (a handful typical) identities fit regardless of whether records are per-identity or per-(w,k) (the text says both, :55 vs :56i). The mandated writer set (comfort + safety + recalc registration, :42) can exceed this within one minute; mints/confirms then reject, the guard is unregistered, and recognized policy writes commit unattributed/false-hold exactly in normal use. The spec labels this \"pathological\" (:56) and gives no record-count analysis in AC5/budget/handoff (:248 checks only the char bound). Since `r_reg` is part of the identity, any exact repeat shares the mint second; M1 (:57) + never-pruned epoch/maxg M3 already reject it (planner concurs: \"per-pair record alone insufficient, epoch guard closes\", :244) \u2014 so M2 records add no protection, only the capacity cliff.\nFix: retain only the never-pruned epoch/maxg pair (drop per-identity records), or define record cardinality, quantified max-count vs 255, overflow oracle, and compression; update :56/:81/:160/:105 and AC15.\n\n**[MEDIUM][lifecycle/spec-gap] Initial `generation-highwater` empty contradicts required parseable epoch/maxg pair.**\nFile: spec :81 vs :56, :86 \u2014 ID CR12-N2 \u2014 Confidence: HIGH (gap), MEDIUM (consequence).\nIssue: :81 mandates `initial empty`; :56 defines content as \"one epoch/maxg pair\", :86 requires it parseable and treats unparseable content as a named config error that rejects register/confirm fills until operator reset (reset format undefined). No rule states empty = zero-history or seeds `0,0`, so a fresh install may be permanently fail-closed.\nFix: define empty as valid zero-history (first mint writes the pair) or seed a canonical sentinel; add probe + first-mint oracles.\n\n**[LOW][error-handling] `generation-seq` write/read-back failure inside the mint run unspecified.**\nFile: spec :87 (also :52) \u2014 ID CR12-N3 \u2014 Confidence: HIGH (gap), LOW (consequence).\nIssue: only highwater and slot read-back failures are named. If the seq increment fails to persist while the fill lands, the next candidate repeats `g`, M1 then blocks retries (fail-closed but unnamed).\nFix: name a seq write/read-back rejection (mint rejected, writer unregistered) with log/probe row.\n\n### Positive Observations\n- The r11 counterexample is now a deterministic oracle with both branches and a positive control preventing over-blocking.\n- CR11-N1 documents an honestly bounded residual and proof of no second stand-down instead of claiming ack closure.\n- Canonicalization is complete across compared fields while preserving seq sole-writer.\n\n### Limits\nRead-only; no shell, lint, tests, runtime, or digest recomputation; r11 bytes not opened (delta anchored to r12 text plus r11 reports); candidate binding supplied by assignment, review-sequence not decoded; sections without r12 cross-references (:24\u201350, :64\u201379, :90\u2013100, :113\u2013127 partly) sampled only via referenced clauses.\n\n### Recommendation\nREQUEST CHANGES"
+}
